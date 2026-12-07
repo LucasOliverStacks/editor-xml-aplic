@@ -17,4 +17,6 @@ Abra como Draft após os primeiros commits relevantes. Corrija na mesma branch e
 - [ ] Documentação e lockfile coerentes
 - [ ] Título e mensagens dos commits seguem Conventional Commits
 - [ ] Commits coerentes e limitados ao escopo; alterações alheias preservadas
-- [ ] Issue real referenciada (Refs em develop; Closes na integração final em main, quando aplicável)
+- [ ] Issue real referenciada com Refs
+
+Após merge confirmado na develop: registrar PR, SHA integrado e validação na issue; fechar como concluída quando todos os critérios de aceite forem atendidos. Não aguardar publicação; manter abertas tarefas incompletas.
