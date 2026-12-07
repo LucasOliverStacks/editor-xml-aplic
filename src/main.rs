@@ -133,21 +133,50 @@ unsafe fn about(&self){
  let repo="https://github.com/LucasOliverStacks/editor-xml-aplic";
  let details=|commit:&str|format!("Editor XML APLIC\r\n\r\nVersão: {}\r\nArquitetura: {}\r\nCommit Git: {}\r\nEstado do código: {}\r\nBuild: {}\r\nCompilação (UTC): {}\r\nOrigem: {}\r\nWorkflow: {}\r\nID da execução: {}\r\nCompilador: {}\r\nLicença do código próprio: The Unlicense\r\nInterface: Win32 nativa | Distribuição: portátil\r\nCompatibilidade: Windows 10 e 11 (Intel/AMD)\r\n\r\nEditor de arquivos DATAPACKET destinados à prestação de contas. Não é um validador oficial do TCE-MT.\r\nRepositório: {}",APP_VERSION,arch,commit,state,build,env!("APP_BUILD_DATE"),env!("APP_BUILD_ORIGIN"),env!("APP_WORKFLOW"),env!("APP_RUN_ID"),env!("APP_RUSTC"),repo);
  let shown=details(short);let full=details(sha);
- let Some(d)=list_values_dialog::Modal::new(self.h,"Sobre o Editor XML APLIC",660,510)else{self.help_main("Sobre o Editor XML APLIC",&shown);return;};
+ let Some(d)=list_values_dialog::Modal::new(self.h,"Sobre o Editor XML APLIC",660,570)else{self.help_main("Sobre o Editor XML APLIC",&shown);return;};
  let w=d.w;let b=d.b;
- let info=d.place("EDIT",&shown,13,TAB|4|0x40|0x800|0x1000|0x200000,0x200,12,12,w-24,b-68);
+ // Native system colours/fonts; group boxes and labels are not tab stops.
+ let icon=d.place("STATIC","",1,3,0,18,16,40,40);
+ SendMessageW(icon,0x170,LoadIconW(GetModuleHandleW(null()),1 as *const u16) as W,0);
+ let heading=d.place("STATIC","Editor XML APLIC",2,0,0,72,12,w-90,25);
+ let subtitle=d.place("STATIC",&format!("Versão {APP_VERSION}  |  Editor portátil de XML DATAPACKET"),3,0,0,72,40,w-90,20);
+ // A larger system-style heading; owned font released after the controls.
+ #[link(name="gdi32")] extern "system" {
+  fn CreateFontW(height:i32,width:i32,esc:i32,orientation:i32,weight:i32,italic:u32,underline:u32,strike:u32,charset:u32,out:u32,clip:u32,quality:u32,pitch:u32,face:*const u16)->H;
+  fn DeleteObject(object:H)->i32;
+ }
+ let font=CreateFontW(-22,0,0,0,600,0,0,0,1,0,0,0,0,wide("Segoe UI").as_ptr());
+ if !font.is_null(){SendMessageW(heading,0x30,font as W,1);}
+ let group=|title:&str,y:i32,height:i32|d.place("BUTTON",title,4,7,0,12,y,w-24,height);
+ let row=|label:&str,value:&str,y:i32|{
+  let left=d.place("STATIC",label,5,0,0,26,y,150,18);
+  let right=d.place("STATIC",value,6,0x4000,0,180,y,w-208,18);
+  !left.is_null()&&!right.is_null()
+ };
+ let app=group("Aplicação",70,103);
+ let mut valid=row("Arquitetura",arch,90);
+ valid &= row("Compatibilidade","Windows 10 e 11 (Intel/AMD)",108);
+ valid &= row("Interface / distribuição","Win32 nativa / portátil",126);
+ valid &= row("Licença do código próprio","The Unlicense",144);
+ let compilation=group("Compilação",182,174);
+ for (i,(label,value)) in [("Commit Git",short),("Estado do código",state),("Build",build.as_str()),("Compilação (UTC)",env!("APP_BUILD_DATE")),("Origem",env!("APP_BUILD_ORIGIN")),("Workflow",env!("APP_WORKFLOW")),("ID da execução",env!("APP_RUN_ID")),("Compilador",env!("APP_RUSTC"))].iter().enumerate(){
+  valid &= row(label,value,202+i as i32*18);
+ }
+ let project=group("Projeto",365,86);
+ let desc=d.place("STATIC","Editor de arquivos DATAPACKET destinados à prestação de contas. Não é um validador oficial do TCE-MT.",7,0,0,26,386,w-52,32);
+ let repository=d.place("STATIC",repo,8,0x4000,0,26,424,w-52,18);
  let copy=d.place("BUTTON","&Copiar informações",20,TAB,0,12,b-43,180,30);
  let link=d.place("BUTTON","&Repositório oficial",21,TAB,0,200,b-43,170,30);
  let ok=d.place("BUTTON","OK",99,TAB|1,0,w-100,b-43,88,30);
- if [info,copy,link,ok].iter().any(|h|h.is_null()){DestroyWindow(d.h);self.help_main("Sobre o Editor XML APLIC",&shown);return;}
+ if !valid||[icon,heading,subtitle,app,compilation,project,desc,repository,copy,link,ok].iter().any(|h|h.is_null()){DestroyWindow(d.h);if !font.is_null(){DeleteObject(font);}self.help_main("Sobre o Editor XML APLIC",&shown);return;}
  d.show(ok);
- loop{match d.step(&[info]){
+ loop{match d.step(&[]){
   20=>{if copy_text_checked(d.h,&full){ask(d.h,"Informações copiadas.",0x40);}else{ask(d.h,"Não foi possível copiar as informações.",0x30);}},
   21=>{if ShellExecuteW(d.h,wide("open").as_ptr(),wide(repo).as_ptr(),null(),null(),1) as isize<=32{ask(d.h,"Não foi possível abrir o repositório.",0x30);}},
   99|100=>break,
   _=>{}
  }}
- d.close();self.after_dialog();
+ d.close();if !font.is_null(){DeleteObject(font);}self.after_dialog();
 }
 unsafe fn help_main(&self,title:&str,body:&str){message(self.h,title,body,0x40);self.after_dialog();}
 unsafe fn record_width(&self){let mut r:Rect=std::mem::zeroed();GetClientRect(self.record,&mut r);let first=(r.right/3).max(180);SendMessageW(self.record,BASE+30,0,first as L);SendMessageW(self.record,BASE+30,1,(r.right-first-20).max(100) as L);}
