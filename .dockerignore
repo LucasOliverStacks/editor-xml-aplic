@@ -1,0 +1,10 @@
+target
+dist
+.git
+_temp
+.github
+*.zip
+*.exe
+*.XML
+*.xml
+.env*

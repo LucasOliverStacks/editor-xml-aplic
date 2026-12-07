@@ -1,0 +1,78 @@
+# AGENTS.md — Editor XML APLIC
+
+## Contexto e objetivo
+Aplicativo desktop especializado em arquivos DATAPACKET do APLIC/TCE-MT. Priorizar integridade dos dados, simplicidade, desempenho e portabilidade. A documentação consolidada em 0.6.1 é mantida a cada entrega e descreve o comportamento vigente. Não depende de conversas anteriores com IA.
+
+## Leia antes de trabalhar
+- [README](README.md): execução, compilação e escopo.
+- [Funcionalidades](docs/FUNCIONALIDADES.md): contrato de comportamento, regras e atalhos.
+- [Arquitetura](docs/ARQUITETURA.md): módulos, estado e pontos críticos.
+- [Decisões](docs/DECISOES.md): restrições e justificativas vigentes.
+- [Testes](docs/TESTES.md): validação e regressões relevantes.
+- [Changelog](CHANGELOG.md): histórico de entregas, não especificação atual.
+- [Roadmap](docs/ROADMAP.md): ideias não autorizadas para implementação automática.
+
+Leia este arquivo e os trechos pertinentes dos documentos antes de alterar código. Confirme a implementação no código-fonte; divergências devem ser explicitadas e resolvidas conforme o escopo aprovado, não escondidas. Não presuma que documentação equivale a teste executado.
+
+## Restrições obrigatórias
+- Windows 10/11 Intel/AMD, executáveis x86 e x64; Linux é somente host de desenvolvimento/build. Rust, Win32 nativo, estilo Clássico único, alto contraste respeitado.
+- Compilar pelo Docker/BuildKit; distribuir EXE portátil sem DLLs de terceiros ou instalação adicional. Não migrar para frameworks web, adicionar tema, Linux ou dependências sem autorização e justificativa.
+- Manifesto APLIC: respeitar ADR-018; gerar MD5 dos bytes no disco de todos os XMLs da pasta, não substituir manifesto em falha, não usar MD5 para segurança. Verificar é somente leitura, informa situação por arquivo e mantém a comparação canônica global; nunca declarar manifesto inválido como conferido.
+- Duplicidade: respeitar ADR-019; comparar valores atuais exatos, distinguir ausente/vazio, nunca excluir automaticamente; manter um sobrevivente visível na ordem lógica do XML ao marcar excedentes por qualquer critério; alertar sobre diferenças fora das chaves na opção por critério.
+- Listas e marcação em massa: respeitar ADR-020; igualdade textual, extração sem inferir chaves oficiais, somente IDs filtrados, preservar marcas ocultas e não excluir automaticamente.
+- Inserção e duplicação: respeitar ADR-021; incluir todos os atributos declarados (mesmo vazios), sem checkbox de presença; quatro posições, início por padrão; preservar IDs e ordem lógica, sem alterações nos originais nem gravação implícita.
+- Não reformatar o XML salvo, alterar atributos não editados ou converter identificadores em números. Não mudar a política de encoding sem autorização. Não testar sobre arquivos reais do usuário: usar dados sintéticos ou cópias autorizadas.
+- Não implementar roadmap, refatorações amplas ou mudanças não solicitadas. Preservar funcionalidades, atalhos, foco e desempenho existentes.
+- Manter artefatos de trabalho dentro da raiz do projeto: `dist/` para builds e `_temp/` para temporários descartáveis. Remover apenas temporários próprios após a tarefa; não apagar dados, builds do usuário ou alterações alheias. Não distribuir XMLs reais, logs sensíveis ou temporários no ZIP.
+
+## Usabilidade e navegação pelo teclado
+- Priorizar fluxos de trabalho utilizáveis integralmente pelo teclado, sem exigir alternância constante entre mouse e teclado. Toda funcionalidade nova ou alterada deve oferecer acesso, navegação, edição, confirmação e cancelamento por teclado, com foco visível e ordem de navegação previsível.
+- Em tabelas e formulários tabulares, privilegiar edição direta na célula quando viável; evitar deslocamentos de foco e etapas intermediárias desnecessárias. Preservar atalhos nativos de edição de texto e distinguir navegação entre registros/campos de movimentação do cursor dentro de um editor.
+- Restaurar o foco ao controle apropriado após diálogos e operações; não confirmar registros ou descartar alterações involuntariamente. Manter suporte ao mouse, DPI e alto contraste.
+- Incluir cenários de uso sem mouse nos critérios de aceitação e testes manuais de funcionalidades de interface; não declarar esses cenários homologados sem evidência.
+
+- Antes de implementar edição tabular, consultar a seção **Padrão de edição inline** em `docs/ARQUITETURA.md` e `App::edit_cell`, `App::commit`, `App::cancel_edit`, `App::grid_key`, `App::next_edit_field` e o loop `win::run` em `src/main.rs`. A janela de inserção/duplicação (`src/win/insert_row_dialog.rs`, `Form::begin/finish/step`) é a referência para formulários com rascunho. Reaproveitar a técnica existente em vez de inventar outro fluxo; Enter/F2 inicia, Enter confirma, Esc cancela a célula, Tab confirma e navega. Não misturar o rascunho do modal com o histórico do documento.
+
+- Organizar menus por responsabilidade, com separadores e mnemônicos únicos; manter ações de filtros, duplicidades e marcações em menus independentes. Não reintroduzir Filtrar coluna selecionada sem autorização.
+
+## Fluxo para funcionalidades, bugs e issues
+1. Identificar objetivo, escopo, critérios de aceitação e reprodução (quando houver bug). Inspecionar estado atual e diferenças locais; não sobrescrever trabalho alheio.
+2. Consultar regras, ADRs e testes afetados. Localizar funções e módulos reais; evitar duplicação de estado.
+3. Implementar incrementalmente. Em bugs, corrigir causa e acrescentar teste de regressão quando viável. Considerar ambos os modos de tabela, filtros, encoding, histórico e foco quando pertinentes.
+4. Trabalhar em branch temporária a partir de develop; commits incrementais, PR para develop, homologação e PR para main. Tags estáveis somente após homologação; não publicar tentativas. Em entregas ZIP, identificar tentativas -dev.N e executar build no ambiente autorizado. Build local gera Cargo.lock automaticamente apenas se ausente; na CI a ausência é erro. Se desatualizado, executar ./generate-lockfile.sh intencionalmente; revisar, versionar e usar --locked. Registrar testes reais e pendências.
+5. Atualizar somente documentos afetados e registrar mudança no CHANGELOG. Alterações funcionais: FUNCIONALIDADES e testes pertinentes; arquitetura: ARQUITETURA e decisão relevante; build: README; sugestões: ROADMAP. Correções que mudam comportamento também atualizam FUNCIONALIDADES.
+6. SemVer: patch para correções, minor para funcionalidades significativas, major para incompatibilidades após 1.0; durante desenvolvimento usar -dev.N sem incrementar versão estável por tentativa. Cargo.toml é fonte da versão; manter Cargo.lock sincronizado. Registrar mudanças em Unreleased e fechar a seção somente ao preparar release oficial.
+7. Entregar resumo, arquivos alterados, validações realmente executadas, pendências e instrução de build. Quando solicitado, gerar ZIP completo do projeto e verificar integridade e conteúdo; preservar permissão de build.sh.
+
+## Convenções de commits (obrigatórias)
+Adotar [Conventional Commits 1.0.0](https://www.conventionalcommits.org/pt-br/v1.0.0/): `tipo(escopo): descrição` ou `tipo: descrição`. Tipos e escopos em inglês, minúsculos; descrição em português, concisa, no infinitivo, sem ponto final. Escopo opcional, preferível quando identifica o módulo. Usar `!` e/ou rodapé `BREAKING CHANGE:` para mudanças incompatíveis, explicando impacto e migração.
+
+Tipos: `feat` (funcionalidade), `fix` (bug), `docs` (documentação), `style` (formatação sem mudança de comportamento), `refactor` (reestruturação sem mudança funcional), `perf` (desempenho), `test` (testes), `build` (compilação/dependências), `ci` (automação), `chore` (manutenção), `revert` (reversão). Escopos preferenciais, não exaustivos: `xml`, `editor`, `grid`, `filters`, `duplicates`, `hash`, `history`, `records`, `ui`, `keyboard`, `build`, `deps`, `release`, `github`, `agents`, `updater`.
+
+Exemplos:
+```text
+feat(hash): adicionar cores por situação dos arquivos
+fix(hash): corrigir pintura das células da tabela
+feat(records): permitir inserção de registros XML
+fix(keyboard): restaurar foco após fechar diálogo
+perf(xml): otimizar abertura de arquivos grandes
+docs(agents): documentar regras de versionamento
+build(deps): gerar Cargo.lock automaticamente
+ci(release): automatizar publicação dos executáveis
+chore(release): preparar versão 0.11.0
+```
+
+Separar assunto, corpo e rodapés por linhas em branco. Usar corpo quando necessário para explicar motivação, impacto e limitações. Referenciar issues reais, por exemplo `Refs #25` (não inventar números). Em PRs para develop, usar referência sem fechamento automático; reservar `Closes #25` para integração na branch padrão main quando a issue estiver efetivamente resolvida. Títulos de PR seguem a mesma convenção. Commits não implicam nova versão oficial nem homologação.
+
+## Operações Git por agentes de IA
+- Antes de operar, conferir branch, `git status --short`, `git diff` e `git diff --cached`; identificar alterações preexistentes e staged. Não sobrescrever nem incluir trabalho do usuário ou de outra tarefa sem autorização; se não for possível separar com segurança, parar e informar.
+- Criar commits pequenos e coerentes, incluindo código, testes e documentação necessários à mesma mudança. Selecionar caminhos/hunks explicitamente; revisar o diff staged antes do commit. Não usar `git add .` indiscriminadamente. Não incluir XMLs reais, dados pessoais, segredos, binários ou temporários; versionar Cargo.lock quando pertinente.
+- Realizar commit apenas quando solicitado ou autorizado; uma autorização para implementar não implica autorização para commit. Trabalhar em branch temporária a partir de develop; não commitar diretamente em main/develop sem autorização excepcional (incluindo importação inicial). Não criar commits vazios ou atribuir autoria falsa.
+- Não realizar push, merge, criar tags ou publicar releases sem autorização para a ação correspondente. Não alterar permissões ou proteções. Nunca usar force push, reset destrutivo, clean destrutivo, amend/rebase que reescreva histórico ou descartar alterações alheias sem autorização explícita. Não contornar hooks ou checks.
+- Registrar testes realmente executados, falhas e pendências, sem declarar sucesso inexistente. Após commit, conferir hash, mensagem e status; informar arquivos incluídos, alterações restantes e se houve push. Não incrementar versão estável a cada commit. Em entrega ZIP sem repositório, não simular commits; fornecer sugestão de mensagem quando útil.
+
+## Manutenção documental
+Manter os oito Markdown técnicos originais e os documentos comunitários autorizados. Não criar PRD, ADR avulso ou história para cada bug. Usar ADRs compactos no DECISOES e IDs de regressão no TESTES. Remover instruções obsoletas das referências atuais, preservando mudanças históricas no CHANGELOG. Só criar outro documento quando houver necessidade concreta e autorização. Não registrar planos como funcionalidades prontas.
+
+## Critério de conclusão
+Escopo atendido, código e documentação coerentes, regressões pertinentes verificadas ou explicitamente pendentes, nenhuma alteração não autorizada, versão e pacote consistentes. Nunca afirmar compilação, teste ou homologação sem evidência.

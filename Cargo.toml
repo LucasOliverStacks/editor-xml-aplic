@@ -1,0 +1,15 @@
+[package]
+name = "editor-xml"
+version = "0.11.0-dev.3"
+license = "Unlicense"
+rust-version = "1.85"
+edition = "2021"
+[dependencies]
+roxmltree = "=0.20.0"
+encoding_rs = "=0.8.35"
+tempfile = "=3.15.0"
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true

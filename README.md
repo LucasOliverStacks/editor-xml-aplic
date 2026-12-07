@@ -1,0 +1,59 @@
+# Editor XML APLIC
+
+Editor desktop nativo para visualizar, inserir, duplicar, editar e excluir registros de XMLs DATAPACKET/ROWDATA/ROW utilizados no APLIC. Desenvolvido em Rust e Win32 para ser pequeno, rápido e portátil. Não é editor XML genérico nem validador oficial do TCE-MT.
+
+## Utilização
+Windows 10 ou 11 em Intel/AMD. Execute `EditorXML-x64.exe` (preferencial em Windows x64) ou `EditorXML-x86.exe` (Windows 10 x86 ou WOW64 em Windows x64). Não requer instalador. Windows 11 não possui edição x86. Abra pelo botão Abrir, Ctrl+O, ou passe o caminho do XML como primeiro argumento. Para associação opcional: botão direito no XML > Abrir com > Escolher outro aplicativo > selecionar EXE; escolher Sempre afeta a associação de XMLs do usuário.
+
+- Selecione células com mouse/setas, edite com Enter/F2/duplo clique e confirme com Enter. Esc cancela a edição em curso.
+- **Inserir linha** (Ctrl+Insert) e **Duplicar linha** (Ctrl+D) abrem formulário dinâmico com os campos do XML. Edite diretamente a coluna Valor com Enter/F2; Enter confirma e avança, Tab/Shift+Tab navega, Esc cancela a célula. Ctrl+F pesquisa, Ctrl+Enter insere e Ctrl+Shift+Enter insere e continua. Preencha os valores, pesquise campos, escolha início (padrão), antes/depois do registro atual ou final; use Inserir e continuar para vários registros. Todos os atributos declarados são gravados nos novos registros, inclusive vazios. Novas linhas ficam verdes até salvar.
+- Tab alterna tabela e registro individual. Pesquisa, filtros avançados e ordenação ajudam a localizar registros.
+- **Duplicidades > Localizar duplicados** compara uma, várias ou todas as colunas, filtra e agrupa registros repetidos. A marcação opcional de excedentes pode considerar grupos integralmente iguais ou o critério escolhido, com confirmação e preservação de um membro visível.
+- **Filtros avançados:** Está na lista / Não está na lista; botão `...` edita valores por linha ou vírgula e permite extrair automaticamente a coluna de texto copiado do TCE. Confirme a lista e adicione/altere a condição antes de aplicar.
+- **Marcação em massa:** clique no cabeçalho da primeira coluna ou use Ctrl+A / Ctrl+Shift+A na tabela ou registro individual. Menu Marcações permite também inverter marcas visíveis e limpar marcas globais.
+- **Somente marcados** (Ctrl+M) exibe apenas os registros marcados que atendem aos demais filtros, sem alterar o XML.
+- Marque checkboxes e pressione Delete para excluir registros visíveis, com confirmação.
+- Ctrl+Z/Ctrl+Y desfaz/refaz operações confirmadas. Ctrl+S salva; Cancelar descarta edições, inserções e exclusões pendentes; F5 relê o disco.
+- **Gerar Hash** lista todos os XMLs da pasta atual e gera `HASH_ARQUIVOS_XMLS.TXT` (MD5); **Verificar** compara o manifesto com os bytes no disco, identifica XMLs conferidos, divergentes, não registrados e ausentes, e apresenta totais sem alterar o TXT. A tabela identifica situações com texto e fundos pastel por linha. Valide o resultado no pré-validador APLIC.
+- A visualização XML é colorida, formatada e somente leitura. O arquivo não é reformatado no salvamento.
+
+Trabalhe inicialmente em cópias e valide o resultado no APLIC. Arquivos com bytes UTF-8 inválidos podem exigir conversão confirmada; confira os caracteres. Não há backup automático ou Salvar como. Executáveis não assinados podem gerar aviso SmartScreen.
+
+Menus: Arquivo | Editar | Visualizar | Filtros | Duplicidades | Marcações | Ajuda. O comando Filtrar coluna selecionada foi removido; use filtros avançados para condições por campo.
+
+## Compilação
+No Ubuntu/Linux amd64 com Docker, BuildKit e acesso à internet para baixar imagens e dependências:
+
+```sh
+chmod +x build.sh generate-lockfile.sh
+./build.sh
+```
+
+Alternativa: `sh build.sh`. O script executa `DOCKER_BUILDKIT=1 docker build --target export --output type=local,dest=dist .`. O Dockerfile usa Rust 1.85 slim Bookworm e MinGW, executa `cargo test --locked --lib` e compila os dois targets Windows. Não é necessário instalar Rust, Node ou Wine no host.
+
+```text
+dist/
+  EditorXML-x64.exe
+  EditorXML-x86.exe
+```
+
+O Cargo.lock deve ser versionado. A primeira build local gera-o automaticamente se ausente; se existente, usa --locked sem renová-lo. Se desatualizado, execute ./generate-lockfile.sh e revise o diff. Na CI (CI=true ou CI=1), a ausência do lockfile impede a build. A build não gera aplicativo Linux. O ZIP entregue por ChatGPT contém código-fonte e testes; baixe, extraia e execute `./build.sh` no seu ambiente Docker. Compilação, testes executados e homologação ficam a cargo do responsável. Consulte [TESTES](docs/TESTES.md) para homologação Windows. A versão vem de `Cargo.toml`; `build.rs` gera recursos, versão e data de compilação UTC.
+
+## Organização e documentação
+- `src/`: núcleo XML, filtros, histórico, sintaxe e interface Win32.
+- `assets/`: ícone e manifesto do executável.
+- `Dockerfile`, `build.sh`, `build.rs`: compilação e recursos.
+- [AGENTS.md](AGENTS.md): instruções de manutenção e desenvolvimento com IA.
+- [CHANGELOG.md](CHANGELOG.md): histórico de versões.
+- [FUNCIONALIDADES](docs/FUNCIONALIDADES.md): comportamento e atalhos.
+- [ARQUITETURA](docs/ARQUITETURA.md): implementação e invariantes.
+- [DECISOES](docs/DECISOES.md): escolhas técnicas.
+- [TESTES](docs/TESTES.md): critérios e regressões.
+- [ROADMAP](docs/ROADMAP.md): ideias futuras, sem autorização automática.
+
+A versão atual inicia com a janela maximizada, inclusive ao abrir um XML por argumento. Consulte o CHANGELOG para o histórico e TESTES para homologação.
+
+## Licenciamento e contribuição
+Projeto independente, sem vínculo oficial com o TCE-MT ou outra instituição. Código próprio sob [The Unlicense](LICENSE), sujeito à confirmação de titularidade; componentes de terceiros mantêm suas licenças. Consulte [avisos preliminares](THIRD_PARTY_NOTICES.txt). Antes da publicação, confirme direitos sobre o código e ícone e complete os avisos de terceiros. Software sem garantias ou compromisso de suporte. [Como contribuir](CONTRIBUTING.md) e [segurança](SECURITY.md).
+
+A automação GitHub Actions e publicação por tags serão configuradas em etapa posterior; esta versão é de desenvolvimento, não uma release homologada.

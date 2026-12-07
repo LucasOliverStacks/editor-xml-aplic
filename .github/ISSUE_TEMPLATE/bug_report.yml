@@ -1,0 +1,17 @@
+name: Relatar bug
+description: Informe um problema reproduzível
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Versão e arquitetura
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Ambiente, passos, resultado observado e esperado
+      description: Use somente exemplos sintéticos, sem dados pessoais ou institucionais.
+    validations:
+      required: true

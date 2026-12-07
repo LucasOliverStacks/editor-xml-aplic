@@ -1,0 +1,10 @@
+Inventário preliminar — NÃO constitui conjunto completo de avisos de distribuição.
+The Unlicense aplica-se somente ao código próprio que possa ser licenciado.
+Dependências diretas (Cargo.toml):
+roxmltree 0.20.0: https://crates.io/crates/roxmltree/0.20.0
+encoding_rs 0.8.35: https://crates.io/crates/encoding_rs/0.8.35
+tempfile 3.15.0: https://crates.io/crates/tempfile/3.15.0
+Antes de publicar: gerar Cargo.lock, conferir licenças de todas as dependências
+resolvidas (incluindo transitivas e componentes incorporados pelo toolchain),
+reunir os textos e avisos exigidos para os binários, e confirmar direitos do ícone.
+Não substituir os avisos originais por este inventário.
