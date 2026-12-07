@@ -43,17 +43,6 @@ jobs:
           build=true
           trap 'echo "build=$build" >> "$GITHUB_OUTPUT"' EXIT
           if [[ "$EVENT" == workflow_dispatch ]]; then exit 0; fi
-          # Push to a task branch with an open PR is covered by the PR run.
-          # If the API is unavailable, build rather than silently skip.
-          if [[ "$EVENT" == push && "$BRANCH" != main && "$BRANCH" != develop ]]; then
-            if prs=$(gh api --method GET "repos/$GITHUB_REPOSITORY/pulls" -f state=open -f "head=${GITHUB_REPOSITORY_OWNER}:$BRANCH" --jq '[.[] | select(.base.ref == "develop" or .base.ref == "main")] | length'); then
-              if [[ "$prs" =~ ^[1-9][0-9]*$ ]]; then
-                build=false
-                echo "Build coberta pelo workflow do PR aberto." >> "$GITHUB_STEP_SUMMARY"
-                exit 0
-              fi
-            fi
-          fi
           if [[ "$EVENT" == pull_request ]]; then
             if ! from=$(git merge-base "$BASE" "$HEAD"); then exit 0; fi
             to=$HEAD
@@ -74,6 +63,18 @@ jobs:
           if [[ "$docs_only" == true ]]; then
             build=false
             echo "Alteração documental: diff validado, compilação dispensada." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          # Push to a task branch with an open PR is covered by the PR run.
+          # If the API is unavailable, build rather than silently skip.
+          if [[ "$EVENT" == push && "$BRANCH" != main && "$BRANCH" != develop ]]; then
+            if prs=$(gh api --method GET "repos/$GITHUB_REPOSITORY/pulls" -f state=open -f "head=${GITHUB_REPOSITORY_OWNER}:$BRANCH" --jq '[.[] | select(.base.ref == "develop" or .base.ref == "main")] | length'); then
+              if [[ "$prs" =~ ^[1-9][0-9]*$ ]]; then
+                build=false
+                echo "Build coberta pelo workflow do PR aberto." >> "$GITHUB_STEP_SUMMARY"
+                exit 0
+              fi
+            fi
           fi
 
       - name: Validar ambiente
@@ -107,7 +108,7 @@ jobs:
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
           printf 'Commit: %s\nWorkflow: %s\nRun: %s\nAttempt: %s\nRun ID: %s\n' "$sha" "$GITHUB_WORKFLOW" "$GITHUB_RUN_NUMBER" "$GITHUB_RUN_ATTEMPT" "$GITHUB_RUN_ID" > dist/BUILD-INFO.txt
           (cd dist && sha256sum EditorXML-x86.exe EditorXML-x64.exe > SHA256SUMS.txt && sha256sum -c SHA256SUMS.txt)
-          echo "Checkout compilado: `$sha`" >> "$GITHUB_STEP_SUMMARY"
+          printf 'Checkout compilado: `%s`\n' "$sha" >> "$GITHUB_STEP_SUMMARY"
 
       # Opt-in only: maintainer must confirm zero-spend blocking and applicable
       # free storage before enabling repository variable CI_ARTIFACTS_ENABLED.
