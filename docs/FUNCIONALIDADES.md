@@ -135,3 +135,6 @@ Atalhos globais da janela principal não devem operar durante modal. Não há Ct
 - Duplicidades: Localizar duplicados; Marcar todos os duplicados visíveis; Marcar excedentes integralmente iguais; Marcar excedentes pelo critério de duplicidade.
 - Marcações: Marcar todos os registros visíveis (Ctrl+A); Desmarcar todos os registros visíveis (Ctrl+Shift+A); Inverter marcação dos registros visíveis; Desmarcar todos os registros.
 - Acesso nativo por Alt+A/E/V/F/D/M/J, respectivamente Arquivo, Editar, Visualizar, Filtros, Duplicidades, Marcações e Ajuda. Separadores agrupam operações afins.
+
+## Informações de compilação (Ajuda > Sobre)
+Cabeçalho com ícone, nome e versão; grupos Aplicação, Compilação e Projeto, campos em duas colunas e botões no rodapé, sem caixa de texto gigante. Exibe versão, arquitetura, SHA curto, estado Git, número/tentativa, data UTC, origem, workflow, ID da execução e compilador, além de licença do código próprio, compatibilidade e repositório. Copiar informações envia o SHA completo e os dados técnicos à área de transferência; Repositório oficial abre o navegador mediante ação do usuário. Campos não disponíveis são explicitados. Tab/Shift+Tab percorrem controles, Enter/Espaço acionam botões, Esc fecha; foco retorna à visualização anterior. Nenhum dado do XML ou identificação do computador é copiado.

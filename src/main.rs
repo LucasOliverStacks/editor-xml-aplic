@@ -123,6 +123,61 @@ unsafe fn after_dialog(&self){
 unsafe fn ask_main(&self,s:&str,flags:u32)->i32{
  let result=ask(self.h,s,flags);self.after_dialog();result
 }
+unsafe fn about(&self){
+ let sha=env!("APP_GIT_SHA");
+ let short=if sha=="unknown"{sha}else{sha.get(..7).unwrap_or(sha)};
+ let state=env!("APP_GIT_STATE");
+ let arch=if cfg!(target_pointer_width="64"){"x64 (64 bits)"}else{"x86 (32 bits)"};
+ let number=env!("APP_RUN_NUMBER");let attempt=env!("APP_RUN_ATTEMPT");
+ let build=if number=="Não disponível"{number.to_owned()}else if attempt=="Não disponível"{number.to_owned()}else{format!("{number}.{attempt}")};
+ let repo="https://github.com/LucasOliverStacks/editor-xml-aplic";
+ let details=|commit:&str|format!("Editor XML APLIC\r\n\r\nVersão: {}\r\nArquitetura: {}\r\nCommit Git: {}\r\nEstado do código: {}\r\nBuild: {}\r\nCompilação (UTC): {}\r\nOrigem: {}\r\nWorkflow: {}\r\nID da execução: {}\r\nCompilador: {}\r\nLicença do código próprio: The Unlicense\r\nInterface: Win32 nativa | Distribuição: portátil\r\nCompatibilidade: Windows 10 e 11 (Intel/AMD)\r\n\r\nEditor de arquivos DATAPACKET destinados à prestação de contas. Não é um validador oficial do TCE-MT.\r\nRepositório: {}",APP_VERSION,arch,commit,state,build,env!("APP_BUILD_DATE"),env!("APP_BUILD_ORIGIN"),env!("APP_WORKFLOW"),env!("APP_RUN_ID"),env!("APP_RUSTC"),repo);
+ let shown=details(short);let full=details(sha);
+ let Some(d)=list_values_dialog::Modal::new(self.h,"Sobre o Editor XML APLIC",660,570)else{self.help_main("Sobre o Editor XML APLIC",&shown);return;};
+ let w=d.w;let b=d.b;
+ // Native system colours/fonts; group boxes and labels are not tab stops.
+ let icon=d.place("STATIC","",1,3,0,18,16,40,40);
+ SendMessageW(icon,0x170,LoadIconW(GetModuleHandleW(null()),1 as *const u16) as W,0);
+ let heading=d.place("STATIC","Editor XML APLIC",2,0,0,72,12,w-90,25);
+ let subtitle=d.place("STATIC",&format!("Versão {APP_VERSION}  |  Editor portátil de XML DATAPACKET"),3,0,0,72,40,w-90,20);
+ // A larger system-style heading; owned font released after the controls.
+ #[link(name="gdi32")] extern "system" {
+  fn CreateFontW(height:i32,width:i32,esc:i32,orientation:i32,weight:i32,italic:u32,underline:u32,strike:u32,charset:u32,out:u32,clip:u32,quality:u32,pitch:u32,face:*const u16)->H;
+  fn DeleteObject(object:H)->i32;
+ }
+ let font=CreateFontW(-22,0,0,0,600,0,0,0,1,0,0,0,0,wide("Segoe UI").as_ptr());
+ if !font.is_null(){SendMessageW(heading,0x30,font as W,1);}
+ let group=|title:&str,y:i32,height:i32|d.place("BUTTON",title,4,7,0,12,y,w-24,height);
+ let row=|label:&str,value:&str,y:i32|{
+  let left=d.place("STATIC",label,5,0,0,26,y,150,18);
+  let right=d.place("STATIC",value,6,0x4000,0,180,y,w-208,18);
+  !left.is_null()&&!right.is_null()
+ };
+ let app=group("Aplicação",70,103);
+ let mut valid=row("Arquitetura",arch,90);
+ valid &= row("Compatibilidade","Windows 10 e 11 (Intel/AMD)",108);
+ valid &= row("Interface / distribuição","Win32 nativa / portátil",126);
+ valid &= row("Licença do código próprio","The Unlicense",144);
+ let compilation=group("Compilação",182,174);
+ for (i,(label,value)) in [("Commit Git",short),("Estado do código",state),("Build",build.as_str()),("Compilação (UTC)",env!("APP_BUILD_DATE")),("Origem",env!("APP_BUILD_ORIGIN")),("Workflow",env!("APP_WORKFLOW")),("ID da execução",env!("APP_RUN_ID")),("Compilador",env!("APP_RUSTC"))].iter().enumerate(){
+  valid &= row(label,value,202+i as i32*18);
+ }
+ let project=group("Projeto",365,86);
+ let desc=d.place("STATIC","Editor de arquivos DATAPACKET destinados à prestação de contas. Não é um validador oficial do TCE-MT.",7,0,0,26,386,w-52,32);
+ let repository=d.place("STATIC",repo,8,0x4000,0,26,424,w-52,18);
+ let copy=d.place("BUTTON","&Copiar informações",20,TAB,0,12,b-43,180,30);
+ let link=d.place("BUTTON","&Repositório oficial",21,TAB,0,200,b-43,170,30);
+ let ok=d.place("BUTTON","OK",99,TAB|1,0,w-100,b-43,88,30);
+ if !valid||[icon,heading,subtitle,app,compilation,project,desc,repository,copy,link,ok].iter().any(|h|h.is_null()){DestroyWindow(d.h);if !font.is_null(){DeleteObject(font);}self.help_main("Sobre o Editor XML APLIC",&shown);return;}
+ d.show(ok);
+ loop{match d.step(&[]){
+  20=>{if copy_text_checked(d.h,&full){ask(d.h,"Informações copiadas.",0x40);}else{ask(d.h,"Não foi possível copiar as informações.",0x30);}},
+  21=>{if ShellExecuteW(d.h,wide("open").as_ptr(),wide(repo).as_ptr(),null(),null(),1) as isize<=32{ask(d.h,"Não foi possível abrir o repositório.",0x30);}},
+  99|100=>break,
+  _=>{}
+ }}
+ d.close();if !font.is_null(){DeleteObject(font);}self.after_dialog();
+}
 unsafe fn help_main(&self,title:&str,body:&str){message(self.h,title,body,0x40);self.after_dialog();}
 unsafe fn record_width(&self){let mut r:Rect=std::mem::zeroed();GetClientRect(self.record,&mut r);let first=(r.right/3).max(180);SendMessageW(self.record,BASE+30,0,first as L);SendMessageW(self.record,BASE+30,1,(r.right-first-20).max(100) as L);}
 unsafe fn populate_record(&self){
@@ -314,9 +369,10 @@ unsafe fn open_hash(&mut self){
  let Some(dir)=self.path.as_ref().and_then(|p|p.parent()).map(|p|p.to_owned()) else{return};
  match editor_xml::hash::scan(&dir){Ok(entries)=>{self.hash_status.clear();self.hash_dialog=hash_dialog::HashDialog::open(self.h,&dir,entries);if self.hash_dialog.is_none(){self.ask_main("Não foi possível abrir o gerador de hash.",0x10);}self.status_info();},Err(e)=>{self.ask_main(&format!("Não foi possível listar XMLs: {e}"),0x10);}}
 }
-unsafe fn command(&mut self,id:usize,notification:usize){match id{144|145=>self.insert_record(id==145),141..=143=>self.bulk_mark(id),140=>{if self.xml.is_some()&&!self.code_mode{self.commit();self.only_marked=!self.only_marked;self.rebuild(false);if self.visible.is_empty()&&GetFocus()!=self.filter{SetFocus(self.focus_grid());}}},135=>self.open_duplicates(),136=>self.mark_duplicates(false),137=>self.mark_duplicates(true),139=>self.mark_criteria_excess(),138=>{self.commit();self.checked.clear();self.check_anchor=None;self.rebuild(false);self.after_dialog();},501 if notification==0=>self.apply_duplicates(),502 if notification==0=>{if let Some(d)=self.duplicates_dialog.take(){d.close(self.h);self.after_dialog();}},503..=507=>{if let Some(d)=&mut self.duplicates_dialog{d.command(id,notification);}},134=>self.open_hash(),401|402=>{if let Some(dialog)=&mut self.hash_dialog{self.hash_status=dialog.process(id==401).unwrap_or_default();self.status_info();}},403=>{if let Some(dialog)=self.hash_dialog.take(){dialog.close(self.h);self.after_dialog();}},110=>self.history_step(false),111=>self.history_step(true),131=>{if let Some(p)=&self.path{copy_text(self.h,&p.to_string_lossy());}},132=>{if let Some(dir)=self.path.as_ref().and_then(|p|p.parent()){let dir:Vec<u16>=dir.as_os_str().encode_wide().chain([0]).collect();let result=ShellExecuteW(self.h,wide("open").as_ptr(),dir.as_ptr(),null(),null(),1);if result as isize<=32{self.ask_main("Não foi possível abrir a pasta no Explorador de Arquivos.",0x30);}}},301=>{PostMessageW(self.h,0x10,0,0);},302=>{if self.code_mode{self.command(104,0);}if self.record_mode{self.toggle_record();}},303=>{if !self.code_mode{self.command(104,0);}},307=>{if self.code_mode{self.command(104,0);}if !self.record_mode{self.toggle_record();}},304|305|306=>{if self.editing.is_some(){if id!=306{SendMessageW(self.edit,if id==304{0x301}else{0x302},0,0);}}else if !self.code_mode&&self.cursor.is_some(){if id==306{self.grid_key(113,false,false);}else{self.grid_key(if id==304{67}else{86},true,false);}}},310=>{self.commit();self.help_main("Como utilizar",HELP);},311=>{self.commit();self.help_main("Atalhos de teclado",SHORTCUTS);},312=>{self.commit();let arch=if cfg!(target_pointer_width="64"){"x64 (64 bits)"}else{"x86 (32 bits)"};let body=format!("Editor XML APLIC\n\nVersão: {}\nArquitetura: {}\nCompilação (UTC): {}\nLinguagem: Rust\nInterface: Win32 nativa\nDistribuição: portátil\nCompatibilidade: Windows 10 e 11 (Intel/AMD)\n\nEditor de arquivos DATAPACKET destinados à prestação de contas. Não é um validador oficial do TCE-MT.",APP_VERSION,arch,env!("APP_BUILD_DATE"));self.help_main("Sobre o Editor XML APLIC",&body);},101=>self.open_dialog(),102=>{self.save_file();},109=>self.discard_changes(),103=>{if let Some(p)=self.path.clone(){if self.confirm(){self.load(p)}}},104=>{self.commit();self.code_mode=!self.code_mode;if self.code_mode{ShowWindow(self.grid,0);ShowWindow(self.record,0);self.refresh_preview();ShowWindow(self.code,5);SetFocus(self.code);}else{ShowWindow(self.code,0);if self.record_mode{ShowWindow(self.record,5);self.restore_record();}else{ShowWindow(self.grid,5);self.restore_cursor();}InvalidateRect(self.focus_grid(),null(),0);}self.status();},105=>self.delete(),106=>{self.commit();self.filters=Filters::default();self.only_marked=false;self.duplicate_criteria=None;self.panel.hide();self.layout();text(self.filter,"");self.rebuild(false)},107=>self.advanced(),129=>{let i=selected(self.active_list);if let Some(k)=self.active_keys.get(i).cloned(){match k{ActiveFilter::Column(k)=>{self.filters.columns.remove(&k);},ActiveFilter::Advanced=>{self.filters.groups.clear();},ActiveFilter::Duplicates=>{self.duplicate_criteria=None;},ActiveFilter::Marked=>{self.only_marked=false;}}self.panel.hide();self.layout();self.rebuild(false);}},200..=240=>self.panel_command(id,notification),120 if notification==0x300=>{self.commit();self.rebuild(false)},123 if notification==0x300=>self.status(),123 if notification==0x200=>self.commit(),124=>{self.commit();SetFocus(self.focus_grid());},126=>self.cancel_edit(),_=>{}}}
+unsafe fn command(&mut self,id:usize,notification:usize){match id{144|145=>self.insert_record(id==145),141..=143=>self.bulk_mark(id),140=>{if self.xml.is_some()&&!self.code_mode{self.commit();self.only_marked=!self.only_marked;self.rebuild(false);if self.visible.is_empty()&&GetFocus()!=self.filter{SetFocus(self.focus_grid());}}},135=>self.open_duplicates(),136=>self.mark_duplicates(false),137=>self.mark_duplicates(true),139=>self.mark_criteria_excess(),138=>{self.commit();self.checked.clear();self.check_anchor=None;self.rebuild(false);self.after_dialog();},501 if notification==0=>self.apply_duplicates(),502 if notification==0=>{if let Some(d)=self.duplicates_dialog.take(){d.close(self.h);self.after_dialog();}},503..=507=>{if let Some(d)=&mut self.duplicates_dialog{d.command(id,notification);}},134=>self.open_hash(),401|402=>{if let Some(dialog)=&mut self.hash_dialog{self.hash_status=dialog.process(id==401).unwrap_or_default();self.status_info();}},403=>{if let Some(dialog)=self.hash_dialog.take(){dialog.close(self.h);self.after_dialog();}},110=>self.history_step(false),111=>self.history_step(true),131=>{if let Some(p)=&self.path{copy_text(self.h,&p.to_string_lossy());}},132=>{if let Some(dir)=self.path.as_ref().and_then(|p|p.parent()){let dir:Vec<u16>=dir.as_os_str().encode_wide().chain([0]).collect();let result=ShellExecuteW(self.h,wide("open").as_ptr(),dir.as_ptr(),null(),null(),1);if result as isize<=32{self.ask_main("Não foi possível abrir a pasta no Explorador de Arquivos.",0x30);}}},301=>{PostMessageW(self.h,0x10,0,0);},302=>{if self.code_mode{self.command(104,0);}if self.record_mode{self.toggle_record();}},303=>{if !self.code_mode{self.command(104,0);}},307=>{if self.code_mode{self.command(104,0);}if !self.record_mode{self.toggle_record();}},304|305|306=>{if self.editing.is_some(){if id!=306{SendMessageW(self.edit,if id==304{0x301}else{0x302},0,0);}}else if !self.code_mode&&self.cursor.is_some(){if id==306{self.grid_key(113,false,false);}else{self.grid_key(if id==304{67}else{86},true,false);}}},310=>{self.commit();self.help_main("Como utilizar",HELP);},311=>{self.commit();self.help_main("Atalhos de teclado",SHORTCUTS);},312=>{self.commit();self.about();},101=>self.open_dialog(),102=>{self.save_file();},109=>self.discard_changes(),103=>{if let Some(p)=self.path.clone(){if self.confirm(){self.load(p)}}},104=>{self.commit();self.code_mode=!self.code_mode;if self.code_mode{ShowWindow(self.grid,0);ShowWindow(self.record,0);self.refresh_preview();ShowWindow(self.code,5);SetFocus(self.code);}else{ShowWindow(self.code,0);if self.record_mode{ShowWindow(self.record,5);self.restore_record();}else{ShowWindow(self.grid,5);self.restore_cursor();}InvalidateRect(self.focus_grid(),null(),0);}self.status();},105=>self.delete(),106=>{self.commit();self.filters=Filters::default();self.only_marked=false;self.duplicate_criteria=None;self.panel.hide();self.layout();text(self.filter,"");self.rebuild(false)},107=>self.advanced(),129=>{let i=selected(self.active_list);if let Some(k)=self.active_keys.get(i).cloned(){match k{ActiveFilter::Column(k)=>{self.filters.columns.remove(&k);},ActiveFilter::Advanced=>{self.filters.groups.clear();},ActiveFilter::Duplicates=>{self.duplicate_criteria=None;},ActiveFilter::Marked=>{self.only_marked=false;}}self.panel.hide();self.layout();self.rebuild(false);}},200..=240=>self.panel_command(id,notification),120 if notification==0x300=>{self.commit();self.rebuild(false)},123 if notification==0x300=>self.status(),123 if notification==0x200=>self.commit(),124=>{self.commit();SetFocus(self.focus_grid());},126=>self.cancel_edit(),_=>{}}}
 }
-unsafe fn copy_text(owner:H,value:&str){if OpenClipboard(owner)==0{return}let v=wide(value);let h=GlobalAlloc(2,v.len()*2);if !h.is_null(){let p=GlobalLock(h) as *mut u16;if !p.is_null(){std::ptr::copy_nonoverlapping(v.as_ptr(),p,v.len());GlobalUnlock(h);if EmptyClipboard()==0||SetClipboardData(13,h).is_null(){GlobalFree(h);}}else{GlobalFree(h);}}CloseClipboard();}
+unsafe fn copy_text(owner:H,value:&str){let _=copy_text_checked(owner,value);}
+unsafe fn copy_text_checked(owner:H,value:&str)->bool{if OpenClipboard(owner)==0{return false}let v=wide(value);let h=GlobalAlloc(2,v.len()*2);let mut success=false;if !h.is_null(){let p=GlobalLock(h) as *mut u16;if !p.is_null(){std::ptr::copy_nonoverlapping(v.as_ptr(),p,v.len());GlobalUnlock(h);if EmptyClipboard()!=0&&!SetClipboardData(13,h).is_null(){success=true;}else{GlobalFree(h);}}else{GlobalFree(h);}}CloseClipboard();success}
 unsafe fn paste_text(owner:H)->Option<String>{if OpenClipboard(owner)==0{return None}let h=GetClipboardData(13);let mut result=None;if !h.is_null(){let p=GlobalLock(h) as *const u16;if !p.is_null(){let v=std::slice::from_raw_parts(p,GlobalSize(h)/2);if let Some(n)=v.iter().position(|&x|x==0){result=Some(String::from_utf16_lossy(&v[..n]));}GlobalUnlock(h);}}CloseClipboard();result}
 unsafe fn combo_fill(h:H,values:&[&str],sel:usize){SendMessageW(h,0x14b,0,0);for v in values{SendMessageW(h,0x143,0,wide(v).as_ptr() as L);}SendMessageW(h,0x14e,sel,0);}
 unsafe fn selected(h:H)->usize{let n=SendMessageW(h,0x147,0,0);if n<0{0}else{n as usize}}
