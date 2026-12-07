@@ -37,7 +37,7 @@ dist/
   EditorXML-x86.exe
 ```
 
-O Cargo.lock deve ser versionado. A primeira build local gera-o automaticamente se ausente; se existente, usa --locked sem renová-lo. Se desatualizado, execute ./generate-lockfile.sh e revise o diff. Na CI (CI=true ou CI=1), a ausência do lockfile impede a build. A build não gera aplicativo Linux. O ZIP entregue por ChatGPT contém código-fonte e testes; baixe, extraia e execute `./build.sh` no seu ambiente Docker. Compilação, testes executados e homologação ficam a cargo do responsável. Consulte [TESTES](docs/TESTES.md) para homologação Windows. A versão vem de `Cargo.toml`; `build.rs` gera recursos, versão e data de compilação UTC.
+O Cargo.lock deve ser versionado. A primeira build local gera-o automaticamente se ausente; se existente, usa --locked sem renová-lo. Se desatualizado, execute ./generate-lockfile.sh e revise o diff. Na CI (CI=true ou CI=1), a ausência do lockfile impede a build. A build não gera aplicativo Linux. O GitHub é a fonte oficial do código. Para homologar uma tarefa, baixe a branch indicada com Git, execute `./build.sh` no ambiente Docker e registre o SHA e os resultados no Draft PR. Correções são enviadas à mesma branch; ZIP de código-fonte é excepcional, somente quando solicitado. Consulte [CONTRIBUTING](CONTRIBUTING.md) para o fluxo completo. Consulte [TESTES](docs/TESTES.md) para homologação Windows. A versão vem de `Cargo.toml`; `build.rs` gera recursos, versão e data de compilação UTC.
 
 ## Organização e documentação
 - `src/`: núcleo XML, filtros, histórico, sintaxe e interface Win32.

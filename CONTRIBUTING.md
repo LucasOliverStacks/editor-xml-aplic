@@ -1,7 +1,16 @@
 # Contribuindo
 Leia AGENTS.md antes de modificar o projeto. Abra uma issue para discutir escopo e critérios de aceitação. Use somente dados sintéticos.
 
-Faça fork, configure upstream e sincronize develop. Crie uma branch feat/*, fix/* ou docs/* a partir de upstream/develop. Commits pequenos e descritivos são bem-vindos mesmo antes da homologação. Abra PR para develop, não main. Não incremente a versão estável a cada correção.
+## Fluxo colaborativo
+GitHub é a fonte oficial. Colaboradores externos fazem fork e sincronizam upstream/develop; colaboradores autorizados podem trabalhar no repositório oficial. Crie uma branch feat/*, fix/*, docs/* ou outro tipo pertinente por tarefa aprovada, a partir de develop atualizada.
+
+1. Implemente, documente, faça commits incrementais e push na sua branch. Abra Draft PR para develop após os primeiros commits relevantes; referencie a issue.
+2. Registre testes, build e limitações. O mantenedor baixa a branch e homologa no Windows (ou revisa a documentação em tarefas sem efeito funcional).
+3. Corrija problemas na mesma branch e no mesmo Draft PR. Identifique a build pelo SHA e número de execução, quando disponível; não incremente versão a cada tentativa.
+4. Após homologação e autorização, marque Ready for review. Com checks e revisões exigidos aprovados, o mantenedor autoriza Squash and merge na develop; exclusão de branch após confirmação do merge e autorização.
+5. Releases são separadas: PR develop → main com Merge commit, após preparação e homologação final; tags e publicação exigem autorização.
+
+Não use ZIP de código-fonte como entrega habitual; obtenha alterações via Git. ZIP excepcional somente sob solicitação.
 
 Execute ./build.sh (gera o lockfile localmente se ausente); se desatualizado, execute ./generate-lockfile.sh e repita a build; revise Cargo.lock e informe resultados reais, incluindo limitações dos testes. Teste a interface no Windows. Nunca envie XMLs reais, credenciais, executáveis ou logs sensíveis. Alterações devem ser compatíveis com The Unlicense e respeitar licenças de terceiros.
 

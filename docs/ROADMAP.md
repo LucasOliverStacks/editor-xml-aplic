@@ -17,4 +17,4 @@ Salvamento com temporário sincronizado e duas verificações de alteração ext
 Fora do escopo: suporte Linux/macOS, múltiplos estilos, modo escuro, frameworks web e editor XML genérico. Não reintroduzir sem decisão explícita. O objetivo continua ser estabilidade e produtividade, não quantidade de recursos.
 
 ## Infraestrutura
-Após preparação inicial: CI GitHub, artefatos, proteção de branches e tags, releases automatizadas, identificação de builds por commit e verificação de atualizações. Não implementados nesta entrega.
+Fluxo integrado definido no ADR-027: issues, branches, Draft PRs e homologação por commit. Após integração documental: CI GitHub, artefatos, proteção de branches e tags, releases automatizadas, identificação de builds por commit e verificação de atualizações. Não implementados nesta entrega.
