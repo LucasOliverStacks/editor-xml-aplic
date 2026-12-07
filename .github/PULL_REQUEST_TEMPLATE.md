@@ -18,5 +18,6 @@ Abra como Draft após os primeiros commits relevantes. Corrija na mesma branch e
 - [ ] Título e mensagens dos commits seguem Conventional Commits
 - [ ] Commits coerentes e limitados ao escopo; alterações alheias preservadas
 - [ ] Issue real referenciada com Refs
+- [ ] Nova branch de tarefa segue `<numero-issue>/<tipo>/<descricao>` com no mínimo quatro dígitos (ou exceção documentada: branch preexistente ou release)
 
 Após merge confirmado na develop: registrar PR, SHA integrado e validação na issue; fechar como concluída quando todos os critérios de aceite forem atendidos. Não aguardar publicação; manter abertas tarefas incompletas.
