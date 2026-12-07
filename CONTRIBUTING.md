@@ -7,7 +7,7 @@ GitHub é a fonte oficial. Colaboradores externos fazem fork e sincronizam upstr
 1. Implemente, documente, faça commits incrementais e push na sua branch. Abra Draft PR para develop após os primeiros commits relevantes; referencie a issue.
 2. Registre testes, build e limitações. O mantenedor baixa a branch e homologa no Windows (ou revisa a documentação em tarefas sem efeito funcional).
 3. Corrija problemas na mesma branch e no mesmo Draft PR. Identifique a build pelo SHA e número de execução, quando disponível; não incremente versão a cada tentativa.
-4. Após homologação e autorização, marque Ready for review. Com checks e revisões exigidos aprovados, o mantenedor autoriza Squash and merge na develop; exclusão de branch após confirmação do merge e autorização.
+4. Após homologação e autorização, marque Ready for review. Com checks e revisões exigidos aprovados, o mantenedor autoriza Squash and merge na develop; exclusão de branch após confirmação do merge e autorização. Após a integração e atendimento dos critérios de aceite, o mantenedor registra PR, commit e validação na issue e a encerra como concluída; não é necessário aguardar release.
 5. Releases são separadas: PR develop → main com Merge commit, após preparação e homologação final; tags e publicação exigem autorização.
 
 Não use ZIP de código-fonte como entrega habitual; obtenha alterações via Git. ZIP excepcional somente sob solicitação.
@@ -34,6 +34,6 @@ ci(release): automatizar publicação dos executáveis
 chore(release): preparar versão 0.11.0
 ```
 
-Separar assunto, corpo e rodapés por linhas em branco. Usar corpo quando necessário para explicar motivação, impacto e limitações. Referenciar issues reais, por exemplo `Refs #25` (não inventar números). Em PRs para develop, usar referência sem fechamento automático; reservar `Closes #25` para integração na branch padrão main quando a issue estiver efetivamente resolvida. Títulos de PR seguem a mesma convenção. Commits não implicam nova versão oficial nem homologação.
+Separar assunto, corpo e rodapés por linhas em branco. Usar corpo quando necessário para explicar motivação, impacto e limitações. Referenciar issues reais, por exemplo `Refs #25` (não inventar números). Em PRs para develop, usar `Refs #25`, sem depender de fechamento automático. Após homologação e merge confirmado, registrar PR, SHA integrado e validação na issue e fechá-la como concluída se todos os critérios de aceite estiverem atendidos; manter abertas tarefas incompletas. A publicação é rastreada pelo CHANGELOG, PR de release e tag, sem reabrir issues concluídas apenas por falta de publicação. Títulos de PR seguem a mesma convenção. Commits não implicam nova versão oficial nem homologação.
 
 Antes de commitar, revise status e diff staged, selecione apenas arquivos da tarefa e preserve trabalho alheio. Não faça push, merge ou publicação no repositório oficial sem permissão. Para agentes, as regras operacionais completas estão em AGENTS.md.
