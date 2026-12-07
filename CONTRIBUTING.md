@@ -2,7 +2,9 @@
 Leia AGENTS.md antes de modificar o projeto. Abra uma issue para discutir escopo e critérios de aceitação. Use somente dados sintéticos.
 
 ## Fluxo colaborativo
-GitHub é a fonte oficial. Colaboradores externos fazem fork e sincronizam upstream/develop; colaboradores autorizados podem trabalhar no repositório oficial. Crie uma branch feat/*, fix/*, docs/* ou outro tipo pertinente por tarefa aprovada, a partir de develop atualizada.
+GitHub é a fonte oficial. Colaboradores externos fazem fork e sincronizam upstream/develop; colaboradores autorizados podem trabalhar no repositório oficial. Crie uma branch por tarefa aprovada, a partir de develop atualizada.
+
+Para novas branches de tarefa, criar ou identificar a issue antes da branch. Nome obrigatório: `<numero-issue>/<tipo>/<descricao>`, com número decimal preenchido com zeros à esquerda até no mínimo quatro dígitos, tipo em inglês minúsculo (feat, fix, docs, build, ci, chore etc.) e descrição curta em português, minúscula, sem acentos, com palavras separadas por hífen. Exemplos: `0005/build/script-publicacao`, `0007/ci/integracao-continua`, `0011/feat/substituicao-em-massa` (ilustrativos). Usar o número real da issue, não o do PR nem contador próprio. A ordem lexicográfica acompanha a criação das issues enquanto os prefixos tiverem a mesma largura; números podem saltar porque issues e PRs compartilham a sequência. Exceções: `main`, `develop` e branches de preparação `release/<versao>` (ex.: `release/0.11.0`). Branches existentes antes da adoção não serão renomeadas; correções permanecem na mesma branch.
 
 1. Implemente, documente, faça commits incrementais e push na sua branch. Abra Draft PR para develop após os primeiros commits relevantes; referencie a issue.
 2. Registre testes, build e limitações. O mantenedor baixa a branch e homologa no Windows (ou revisa a documentação em tarefas sem efeito funcional).
