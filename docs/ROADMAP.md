@@ -17,4 +17,4 @@ Salvamento com temporário sincronizado e duas verificações de alteração ext
 Fora do escopo: suporte Linux/macOS, múltiplos estilos, modo escuro, frameworks web e editor XML genérico. Não reintroduzir sem decisão explícita. O objetivo continua ser estabilidade e produtividade, não quantidade de recursos.
 
 ## Infraestrutura
-Fluxo integrado definido no ADR-027: issues, branches, Draft PRs e homologação por commit. Após integração documental: CI GitHub, artefatos, proteção de branches e tags, releases automatizadas, identificação de builds por commit e verificação de atualizações. Não implementados nesta entrega.
+Fluxo integrado definido no ADR-027: issues, branches, Draft PRs e homologação por commit. Metadados de builds implementados (ADR-029); proteções configuradas pelo mantenedor, confirmação independente pendente. CI e artefatos opcionais definidos (ADR-030), validação real pendente. Próximas tarefas: checks obrigatórios após validação, releases automatizadas, revisão de licenciamento e verificação de atualizações (esta última não autorizada automaticamente).
