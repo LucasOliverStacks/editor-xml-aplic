@@ -4,6 +4,10 @@ Histórico consolidado do README anterior e das entregas do projeto. As entradas
 
 ## [Unreleased]
 
+- Convenção de branches de tarefa com prefixo do número real da issue, tipo e descrição (`0005/build/script-publicacao`); exceções para branches permanentes e de release, sem renomear branches existentes (complemento ADR-027, Refs #3).
+
+- Encerramento de issues concluídas após homologação e merge na develop, sem aguardar publicação; rastreabilidade por PR, commit e release (ADR-028, Refs #3). Sem alterações funcionais.
+
 - Fluxo integrado ao GitHub: issue, branch por tarefa, Draft PR, homologação por commit, squash na develop e merge commit na main; ZIP excepcional, autorizações de integração e publicação preservadas (ADR-027, Refs #1). Sem alterações funcionais ou incremento de versão.
 
 - 0.11.0-dev.3: adoção de Conventional Commits, regras de autorização Git para agentes, referências a issues e checklist de PR (ADR-026). Sem alterações funcionais.
