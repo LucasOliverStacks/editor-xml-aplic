@@ -29,7 +29,7 @@ chmod +x build.sh generate-lockfile.sh
 ./build.sh
 ```
 
-Alternativa: `sh build.sh`. O script executa `DOCKER_BUILDKIT=1 docker build --target export --output type=local,dest=dist .`. O Dockerfile usa Rust 1.85 slim Bookworm e MinGW, executa `cargo test --locked --lib` e compila os dois targets Windows. Não é necessário instalar Rust, Node ou Wine no host.
+Alternativa: `sh build.sh`. O script executa Docker BuildKit com argumentos de metadados e exporta os executáveis em `dist/`. O Dockerfile usa Rust 1.85 slim Bookworm e MinGW, executa `cargo test --locked --lib` e compila os dois targets Windows. Não é necessário instalar Rust, Node ou Wine no host.
 
 ```text
 dist/
@@ -37,7 +37,7 @@ dist/
   EditorXML-x86.exe
 ```
 
-O Cargo.lock deve ser versionado. A primeira build local gera-o automaticamente se ausente; se existente, usa --locked sem renová-lo. Se desatualizado, execute ./generate-lockfile.sh e revise o diff. Na CI (CI=true ou CI=1), a ausência do lockfile impede a build. A build não gera aplicativo Linux. O GitHub é a fonte oficial do código. Para homologar uma tarefa, baixe a branch indicada com Git, execute `./build.sh` no ambiente Docker e registre o SHA e os resultados no Draft PR. Correções são enviadas à mesma branch; ZIP de código-fonte é excepcional, somente quando solicitado. Consulte [CONTRIBUTING](CONTRIBUTING.md) para o fluxo completo. Consulte [TESTES](docs/TESTES.md) para homologação Windows. A versão vem de `Cargo.toml`; `build.rs` gera recursos, versão e data de compilação UTC.
+O Cargo.lock deve ser versionado. A primeira build local gera-o automaticamente se ausente; se existente, usa --locked sem renová-lo. Se desatualizado, execute ./generate-lockfile.sh e revise o diff. Na CI (CI=true ou CI=1), a ausência do lockfile impede a build. A build não gera aplicativo Linux. O GitHub é a fonte oficial do código. Para homologar uma tarefa, baixe a branch indicada com Git, execute `./build.sh` no ambiente Docker e registre o SHA e os resultados no Draft PR. Correções são enviadas à mesma branch; ZIP de código-fonte é excepcional, somente quando solicitado. Consulte [CONTRIBUTING](CONTRIBUTING.md) para o fluxo completo. Consulte [TESTES](docs/TESTES.md) para homologação Windows. A versão vem de `Cargo.toml`; `build.rs` gera recursos, versão, data UTC, compilador real e metadados enviados pelo script. `./build.sh` captura SHA completo do checkout, estado Clean/Dirty/Unknown (inclui staged e arquivos não rastreados não ignorados), origem e, no GitHub Actions, workflow, número, tentativa e ID da execução. Sem Git, SHA/estado desconhecidos; sem CI, número/tentativa indisponíveis. Use o script para identificação correta; a chamada direta do Docker sem argumentos não identifica o checkout. A data UTC enviada ao Docker invalida a camada de compilação quando muda. Em Ajuda > Sobre, use Copiar informações para obter o SHA completo; o painel exibe SHA curto. Não editar fontes durante a compilação.
 
 ## Organização e documentação
 - `src/`: núcleo XML, filtros, histórico, sintaxe e interface Win32.
