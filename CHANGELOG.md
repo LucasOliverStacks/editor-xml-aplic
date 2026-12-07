@@ -4,6 +4,8 @@ Histórico consolidado do README anterior e das entregas do projeto. As entradas
 
 ## [Unreleased]
 
+- Fluxo integrado ao GitHub: issue, branch por tarefa, Draft PR, homologação por commit, squash na develop e merge commit na main; ZIP excepcional, autorizações de integração e publicação preservadas (ADR-027, Refs #1). Sem alterações funcionais ou incremento de versão.
+
 - 0.11.0-dev.3: adoção de Conventional Commits, regras de autorização Git para agentes, referências a issues e checklist de PR (ADR-026). Sem alterações funcionais.
 
 - 0.11.0-dev.2: build local gera Cargo.lock se ausente; CI exige arquivo existente; build permanece --locked.
