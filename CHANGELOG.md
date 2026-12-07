@@ -4,7 +4,7 @@ Histórico consolidado do README anterior e das entregas do projeto. As entradas
 
 ## [Unreleased]
 
-- Metadados de compilação local e GitHub Actions, SHA e estado Git, data UTC, compilador, janela Sobre com cópia completa e link oficial (Refs #5).
+- Metadados de compilação local e GitHub Actions, SHA e estado Git, data UTC, compilador, janela Sobre organizada em grupos nativos com cópia completa e link oficial (Refs #5).
 
 - Convenção de branches de tarefa com prefixo do número real da issue, tipo e descrição (`0005/build/script-publicacao`); exceções para branches permanentes e de release, sem renomear branches existentes (complemento ADR-027, Refs #3).
 
