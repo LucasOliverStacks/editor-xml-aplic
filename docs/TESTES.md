@@ -133,7 +133,7 @@ Testes unitários sintéticos acrescentados em `src/records_tests.rs`: quatro po
 - Conferir texto preto, seleção nativa e foco visível, navegação por teclado, rolagem, repintura após Verificar/Gerar e alto contraste (sem paleta personalizada). Verificar especificamente cinco conferidos e um divergente com foco no botão Verificar; todas as linhas não selecionadas devem apresentar seus fundos. Selecionar uma linha e depois outra, e confirmar que as anteriores recuperam suas cores. Testar DPI e x86/x64. Confirmar que Verificar não escreve e Gerar mantém o formato canônico.
 - Estado: captura da homologação 0.10.4 confirmou as situações textuais, mas mostrou ausência das cores. 0.10.5 substitui a pintura padrão pela técnica da tabela principal. Revisão estática e integridade do ZIP; nova compilação e homologação visual pendentes no ambiente do responsável.
 
-## REG-034 — Preparação GitHub
+## REG-039 — Preparação GitHub
 Executar ./build.sh sem Cargo.lock; conferir geração automática, ambos EXEs e versão textual correspondente ao Cargo.toml (atualmente 0.11.0-dev.3), versão numérica 0.11.0.0 e regressão REG-033. Repetir com lockfile existente e conferir que não muda. Validar CI=true sem lockfile (falha), falha de geração (não compila) e lockfile desatualizado (falha --locked). Conferir avisos e dados antes do push. Cargo/Docker e homologação Windows pendentes nesta entrega.
 
 ### Revisão documental — ADR-026
@@ -151,3 +151,7 @@ Conferir consistência da convenção em AGENTS.md, CONTRIBUTING.md e template d
 ### Evidências iniciais de CI
 - PR #8, execução [47922055859](https://github.com/LucasOliverStacks/editor-xml-aplic/actions/runs/47922055859), tentativa 2: 36 testes Rust aprovados, ambos PE validados, SHA256 conferidos e artefato enviado. Mantenedor confirmou download e metadados x64 (checkout 519de39, build 10.2, origem GitHub Actions). Orçamento Actions zero com bloqueio confirmado pelo mantenedor.
 - Execuções anteriores de push canceladas por commits mais novos; validação documental isolada: conferir esta atualização no push e manter build completa no PR enquanto seu diff incluir o workflow. Verificar também que o resumo mostra o SHA sem erro de shell. Ainda não considerar validado o PR exclusivamente documental nem o disparo manual na branch padrão.
+
+### Evidências do CI integrado à develop
+- PR #8 integrado no commit `45f76d15b694603a315b2e68d9b87abd29c361c6`. Execução [47927916310](https://github.com/LucasOliverStacks/editor-xml-aplic/actions/runs/47927916310), build 15.1: 36 testes Rust aprovados, ambos executáveis PE e SHA256 validados, artefato 16108049053 enviado. Push documental [47927290310](https://github.com/LucasOliverStacks/editor-xml-aplic/actions/runs/47927290310) aprovado sem compilação; PR exclusivamente documental em validação (Refs #9).
+- Proteções main/develop e tags v* configuradas pelo mantenedor, conforme confirmação de 07/12/2026; não verificadas independentemente. Orçamento zero com bloqueio e variável CI_ARTIFACTS_ENABLED=true confirmados pelo mantenedor. Checks obrigatórios devem ser ativados após validar o PR documental. Execução manual e fluxo main ainda pendentes até integrar workflow na branch padrão.
