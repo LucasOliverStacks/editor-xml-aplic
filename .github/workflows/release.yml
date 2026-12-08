@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/release.yml'
       - 'build.sh'
+      - 'collect-notices.sh'
       - 'Dockerfile'
       - 'Cargo.toml'
       - 'Cargo.lock'
@@ -112,7 +113,9 @@ jobs:
           file dist/EditorXML-x64.exe | grep -E 'PE32\+ executable.*x86-64'
           mkdir -p "$RUNNER_TEMP/release-package"
           p="$RUNNER_TEMP/release-package"
-          cp dist/EditorXML-x86.exe dist/EditorXML-x64.exe LICENSE THIRD_PARTY_NOTICES.txt "$p/"
+          test -s dist/THIRD_PARTY_NOTICES.txt
+          cp dist/EditorXML-x86.exe dist/EditorXML-x64.exe LICENSE "$p/"
+          cp dist/THIRD_PARTY_NOTICES.txt "$p/THIRD_PARTY_NOTICES.txt"
           printf 'Commit: %s\nTag: %s\nWorkflow: %s\nRun: %s\nAttempt: %s\nRun ID: %s\n' "$sha" "$TAG" "$GITHUB_WORKFLOW" "$GITHUB_RUN_NUMBER" "$GITHUB_RUN_ATTEMPT" "$GITHUB_RUN_ID" > "$p/BUILD-INFO.txt"
           (cd "$p" && sha256sum EditorXML-x86.exe EditorXML-x64.exe LICENSE THIRD_PARTY_NOTICES.txt BUILD-INFO.txt > SHA256SUMS.txt && sha256sum -c SHA256SUMS.txt)
           # Each portable download carries the applicable notices, not just the EXE.
