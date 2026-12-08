@@ -2,6 +2,18 @@
 
 Editor desktop nativo para visualizar, inserir, duplicar, editar e excluir registros de XMLs DATAPACKET/ROWDATA/ROW utilizados no APLIC. Desenvolvido em Rust e Win32 para ser pequeno, rápido e portátil. Não é editor XML genérico nem validador oficial do TCE-MT.
 
+[![Última versão](https://img.shields.io/github/v/release/LucasOliverStacks/editor-xml-aplic)](https://github.com/LucasOliverStacks/editor-xml-aplic/releases/latest) [![CI](https://github.com/LucasOliverStacks/editor-xml-aplic/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/LucasOliverStacks/editor-xml-aplic/actions/workflows/ci.yml) [![Downloads](https://img.shields.io/github/downloads/LucasOliverStacks/editor-xml-aplic/total)](https://github.com/LucasOliverStacks/editor-xml-aplic/releases) [![Licença](https://img.shields.io/github/license/LucasOliverStacks/editor-xml-aplic)](LICENSE)
+
+[![Baixar última versão — Windows x86/x64](docs/images/download.svg)](https://github.com/LucasOliverStacks/editor-xml-aplic/releases/latest)
+
+**Gratuito e portátil.** Não requer instalação nem DLLs de terceiros. Escolha o ZIP x64 ou x86 na página de download.
+
+## Capturas de tela
+
+![Editor XML APLIC com tabela de registros fictícios e gerador de manifesto MD5](docs/images/gerador-hash.webp)
+
+*Editor XML APLIC v0.13.0 — edição de registros e geração de manifesto MD5 com dados fictícios.*
+
 ## Utilização
 Windows 10 ou 11 em Intel/AMD. Execute `EditorXML-x64.exe` (preferencial em Windows x64) ou `EditorXML-x86.exe` (Windows 10 x86 ou WOW64 em Windows x64). Não requer instalador. Windows 11 não possui edição x86. Abra pelo botão Abrir, Ctrl+O, ou passe o caminho do XML como primeiro argumento. Para associação opcional: botão direito no XML > Abrir com > Escolher outro aplicativo > selecionar EXE; escolher Sempre afeta a associação de XMLs do usuário.
 
@@ -17,7 +29,7 @@ Windows 10 ou 11 em Intel/AMD. Execute `EditorXML-x64.exe` (preferencial em Wind
 - **Gerar Hash** lista todos os XMLs da pasta atual e gera `HASH_ARQUIVOS_XMLS.TXT` (MD5); **Verificar** compara o manifesto com os bytes no disco, identifica XMLs conferidos, divergentes, não registrados e ausentes, e apresenta totais sem alterar o TXT. A tabela identifica situações com texto e fundos pastel por linha. Valide o resultado no pré-validador APLIC.
 - A visualização XML é colorida, formatada e somente leitura. O arquivo não é reformatado no salvamento.
 
-Trabalhe inicialmente em cópias e valide o resultado no APLIC. O editor aceita UTF-8 e, desde o candidato 0.13.0, ISO-8859-1 declarado, preservando a codificação original no salvamento. Caracteres incompatíveis com ISO-8859-1 bloqueiam a gravação. Arquivos com bytes UTF-8 inválidos podem exigir conversão confirmada; confira os caracteres. Não há backup automático ou Salvar como. Executáveis não assinados podem gerar aviso SmartScreen.
+Trabalhe inicialmente em cópias e valide o resultado no APLIC. O editor aceita UTF-8 e, desde a versão 0.13.0, ISO-8859-1 declarado, preservando a codificação original no salvamento. Caracteres incompatíveis com ISO-8859-1 bloqueiam a gravação. Arquivos com bytes UTF-8 inválidos podem exigir conversão confirmada; confira os caracteres. Não há backup automático ou Salvar como. Executáveis não assinados podem gerar aviso SmartScreen.
 
 Menus: Arquivo | Editar | Visualizar | Filtros | Duplicidades | Marcações | Ajuda. O comando Filtrar coluna selecionada foi removido; use filtros avançados para condições por campo.
 
@@ -57,7 +69,7 @@ A versão atual inicia com a janela maximizada, inclusive ao abrir um XML por ar
 ## Licenciamento e contribuição
 Projeto independente, sem vínculo oficial com o TCE-MT ou outra instituição. Código próprio sob [The Unlicense](LICENSE), sujeito à confirmação de titularidade; componentes de terceiros mantêm suas licenças. Consulte [inventário de referência](THIRD_PARTY_NOTICES.txt). O mantenedor confirmou desenvolvimento próprio com IA, sem cópia de código de terceiros ou LeXML.exe, e ícone gerado por IA. O inventário e a auditoria foram integrados (ADR-032, PR #16); a revisão final de avisos e obrigações de runtime foi transferida para a preparação da versão (Refs #17). Software sem garantias ou compromisso de suporte. [Como contribuir](CONTRIBUTING.md) e [segurança](SECURITY.md).
 
-CI definido em `.github/workflows/ci.yml`: runner Ubuntu 24.04 padrão, `build.sh`, testes Rust e compilação x86/x64, validação PE e checksums. Push/PR e execução manual (disponível quando o workflow estiver na branch padrão); alterações exclusivamente documentais dispensam compilação após análise. A execução de PR compila o checkout de integração, que pode ter SHA diferente da branch de origem. Artefatos temporários por sete dias somente quando a variável de repositório `CI_ARTIFACTS_ENABLED=true` for habilitada pelo mantenedor após confirmar condições gratuitas e bloqueio de gastos zero. Sem essa variável, compile localmente. A distribuição oficial é feita por GitHub Releases, com download público sem login. Consulte a [última versão estável](https://github.com/LucasOliverStacks/editor-xml-aplic/releases/latest). A versão 0.12.1 foi publicada automaticamente em 08/12/2026.
+CI definido em `.github/workflows/ci.yml`: runner Ubuntu 24.04 padrão, `build.sh`, testes Rust e compilação x86/x64, validação PE e checksums. Push/PR e execução manual (disponível quando o workflow estiver na branch padrão); alterações exclusivamente documentais dispensam compilação após análise. A execução de PR compila o checkout de integração, que pode ter SHA diferente da branch de origem. Artefatos temporários por sete dias somente quando a variável de repositório `CI_ARTIFACTS_ENABLED=true` for habilitada pelo mantenedor após confirmar condições gratuitas e bloqueio de gastos zero. Sem essa variável, compile localmente. A distribuição oficial é feita por GitHub Releases, com download público sem login. Consulte a [última versão estável](https://github.com/LucasOliverStacks/editor-xml-aplic/releases/latest). A versão 0.13.0 foi publicada automaticamente em 08/12/2026.
 
 ## Publicação oficial (ADR-031)
 
