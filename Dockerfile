@@ -17,5 +17,7 @@ ARG APP_RUN_ID
 ARG APP_WORKFLOW
 RUN export APP_BUILD_DATE="${APP_BUILD_DATE:-$(date -u +%Y-%m-%dT%H:%M:%SZ)}" && cargo test --locked --lib && cargo build --locked --release --target x86_64-pc-windows-gnu && cargo build --locked --release --target i686-pc-windows-gnu
 RUN mkdir /out && cp target/x86_64-pc-windows-gnu/release/editor-xml.exe /out/EditorXML-x64.exe && cp target/i686-pc-windows-gnu/release/editor-xml.exe /out/EditorXML-x86.exe
+COPY collect-notices.sh ./
+RUN bash ./collect-notices.sh
 FROM scratch AS export
 COPY --from=build /out/ /
