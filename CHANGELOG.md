@@ -4,7 +4,11 @@ Histórico consolidado do README anterior e das entregas do projeto. As entradas
 
 ## [Unreleased]
 
+- Consolidar evidências de homologação, integração contínua e autorização de publicação (Refs #5, #7, #21, #26, #31, #36, #43), distinguindo testes reais e simulados. Sem alteração funcional, de workflow ou versão.
+
 ## [0.13.0]
+
+Publicada automaticamente em 08/12/2026 (Refs #36, PR #38, workflow 48069954608).
 
 - Aceitar XML ISO-8859-1 declarado e preservar sua codificação ao salvar, bloqueando caracteres incompatíveis sem perda de dados (Refs #34).
 
