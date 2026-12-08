@@ -84,6 +84,51 @@ jobs:
           AUDIT
           (cd "$out" && find . -type f ! -name EVIDENCE-SHA256.txt -print0 | sort -z | xargs -0 sha256sum > EVIDENCE-SHA256.txt)
           (cd "$out" && sha256sum -c EVIDENCE-SHA256.txt)
+          # Derive the candidate notice directly from verified evidence, never from manually transcribed hashes.
+          python3 - "$out" <<'PY'
+          import hashlib
+          import pathlib
+          import re
+          import sys
+
+          root = pathlib.Path(sys.argv[1])
+          wanted = set()
+          for target in ("i686-pc-windows-gnu", "x86_64-pc-windows-gnu"):
+              tree = (root / f"tree-{target}.txt").read_text()
+              for name, version in re.findall(r"([\w-]+) v([^\s]+)", tree):
+                  if name != "editor-xml":
+                      wanted.add(f"{name}-{version}")
+          selected = []
+          for name in sorted(wanted):
+              directory = root / "crates" / name
+              files = sorted(p for p in directory.rglob("*") if p.is_file() and p.name not in ("Cargo.toml", "Cargo.toml.orig"))
+              if not files:
+                  raise SystemExit(f"Missing original notices: {name}")
+              selected.extend(files)
+          selected.extend(sorted(p for p in (root / "toolchain").rglob("*") if p.is_file() and p.suffix != ".sha256" and not p.name.startswith("search-")))
+          header = (
+              "Inventário preliminar — candidato gerado automaticamente para revisão.\n"
+              "Não constitui aprovação de distribuição; revisar dependências internas do Rust, "
+              "exceções de runtime e obrigações de disponibilização de fonte.\n"
+              "Inclui avisos do ambiente de compilação de forma conservadora; "
+              "nem todos os componentes listados integram os executáveis.\n"
+          )
+          manifest = []
+          with (root / "THIRD_PARTY_NOTICES.candidate.txt").open("wb") as out_file:
+              out_file.write(header.encode("utf-8"))
+              for path in selected:
+                  data = path.read_bytes()
+                  rel = path.relative_to(root).as_posix()
+                  digest = hashlib.sha256(data).hexdigest()
+                  manifest.append(f"{digest}  {rel}\n")
+                  out_file.write(f"\n{'=' * 72}\n{rel}\nSHA256: {digest}\n{'=' * 72}\n".encode())
+                  out_file.write(data)
+                  out_file.write(b"\n")
+          (root / "NOTICE-SHA256.txt").write_text("".join(manifest), encoding="utf-8")
+          print(f"Candidate notice: {len(selected)} original files; {len(wanted)} Windows packages")
+          PY
+          (cd "$out" && sha256sum -c NOTICE-SHA256.txt)
+          (cd "$out" && find . -type f ! -name EVIDENCE-SHA256.txt -print0 | sort -z | xargs -0 sha256sum > EVIDENCE-SHA256.txt && sha256sum -c EVIDENCE-SHA256.txt)
           cat "$out/tree-i686-pc-windows-gnu.txt" "$out/tree-x86_64-pc-windows-gnu.txt"
       - name: Guardar evidências temporárias
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
