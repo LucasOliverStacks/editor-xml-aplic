@@ -182,3 +182,7 @@ Evidência REG-044: mantenedor confirmou 8/8 na build 105.1 (98d5101) e 10/10 na
 
 ## REG-045 — Candidato 0.12.0 (Refs #26)
 Conferir Cargo/lock 0.12.0, sem alteração de dependências, CI/Release, pacote por arquitetura, checksums, licenças e metadados Sobre. Homologar inicialização, edição e salvamento de XML sintético, consulta manual à release 0.11.0 (sem atualização), opções do menu e preferências. Confirmar direitos/licenças, custo zero e autorização específica antes da promoção automática. Após publicação verificar tag, ZIPs, hashes, download público e resultado da automação. Candidato ainda não homologado.
+
+
+## REG-046 — Refinamento visual de atualização (Refs #29)
+Homologar aviso em Windows com nova versão simulada de modo controlado, sem publicar tag fictícia. Conferir título, ícone, versões, arquitetura, texto completo, espaçamento, alinhamento, botão padrão e ação de ignorar separada; DPI 100/125/150%, alto contraste e monitor secundário. Confirmar Tab/Shift+Tab, Enter/Espaço, Esc/X, foco não roubado, download e novidades no navegador, Mais tarde e ignorar com persistência. Reabrir várias vezes e verificar ausência de cortes ou problemas de recursos GDI. Preservar REG-044; homologação visual pendente.
