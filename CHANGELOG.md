@@ -4,7 +4,7 @@ Histórico consolidado do README anterior e das entregas do projeto. As entradas
 
 ## [Unreleased]
 
-Nenhuma mudança posterior à preparação de 0.11.0 registrada.
+- Preparar ZIPs portáteis por arquitetura com textos originais de terceiros coletados no ambiente de build, checksums internos e externos e verificação por extração (Refs #17). Sem mudança funcional ou de versão; validação e revisão final de licenciamento pendentes.
 
 ## [0.11.0]
 
