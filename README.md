@@ -66,3 +66,7 @@ O workflow Release monta ZIPs x86/x64 com executável, licença própria, avisos
 Para novas versões estáveis, preparar Cargo.toml, Cargo.lock e CHANGELOG, homologar e revisar licenciamento. No PR develop → main, incluir as linhas exatas PUBLICAR AUTOMATICAMENTE vX.Y.Z e LICENCIAMENTO E HOMOLOGACAO APROVADOS vX.Y.Z com a tag real. O proprietário deve aprovar e executar o merge commit; esse merge autoriza a publicação automática. Não é necessário disparar workflow nem copiar SHA. CI_ARTIFACTS_ENABLED=true permanece exigido sob custo zero. Versão inalterada ou de desenvolvimento não publica; tags/releases existentes são rejeitadas. Pré-releases continuam manuais.
 
 Contingência: Release > Run workflow em main, validate (não publica) ou publish com RELEASE_PUBLISH_ENABLED=true, tag e confirmação PUBLICAR <tag> <SHA completo>. Desabilitar a variável após uso. O job de publicação verifica SHA atual, pacote e checksums e não sobrescreve tags. Se falhar após criar tag, interromper e avaliar recuperação autorizada.
+
+
+## Atualizações
+O verificador de novas versões estáveis consulta o GitHub em segundo plano, inicialmente após 10 segundos e depois a cada hora enquanto o editor estiver aberto. A opção pode ser desativada em Ajuda; a consulta manual continua disponível. O aviso oferece download do ZIP x86/x64 oficial pelo navegador, sem atualizar ou reiniciar o executável. Preferências locais em %LOCALAPPDATA%/EditorXMLAPLIC/updates.txt; não há envio de XML ou telemetria. Funcionalidade em homologação na branch de tarefa, não disponível na release 0.11.0.
