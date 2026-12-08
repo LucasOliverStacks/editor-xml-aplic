@@ -176,3 +176,9 @@ Validar PR sem publicação, push main sem incremento (sem build de release), ve
 
 ## REG-044 — Notificação de atualização (Refs #24)
 Testes unitários: comparação numérica, versão igual/anterior, pré-release atual, tag inválida/overflow, URL de terceiro rejeitada, arquitetura x86/x64. Homologar Windows em ambos EXEs: consulta manual sem atualização e sem internet; atraso inicial 10s e recorrência 60min; nenhuma interrupção de edição XML ou foco; aviso adiado em modal/minimização; teclado Tab/Esc e mnemônicos; fechar aviso, ignorar versão e persistir opção ao reabrir, reconsultar manualmente versão ignorada; abrir novidades/ZIP correto no navegador sem substituir EXE; alto contraste e DPI; encerrar sem serviço restante. Exercitar atualização disponível usando versão de teste anterior ou simulação controlada, sem publicar tag fictícia. Registrar evidências reais; não presumir homologação pelo CI.
+
+
+Evidência REG-044: mantenedor confirmou 8/8 na build 105.1 (98d5101) e 10/10 na build 107.1 (ae0387f), incluindo consulta real, download correto, preferências, falha offline, edição e teclado. Recorrência acelerada 30s; não houve espera integral de 60min. Simulação removida; CI e Release aprovadas no head 863b748, integração 1562972 e CI pós-merge 48002922441 aprovada. Não extrapolar para cenários DPI/alto contraste ou arquiteturas não explicitamente informadas.
+
+## REG-045 — Candidato 0.12.0 (Refs #26)
+Conferir Cargo/lock 0.12.0, sem alteração de dependências, CI/Release, pacote por arquitetura, checksums, licenças e metadados Sobre. Homologar inicialização, edição e salvamento de XML sintético, consulta manual à release 0.11.0 (sem atualização), opções do menu e preferências. Confirmar direitos/licenças, custo zero e autorização específica antes da promoção automática. Após publicação verificar tag, ZIPs, hashes, download público e resultado da automação. Candidato ainda não homologado.
