@@ -1,3 +1,3 @@
 # Teste controlado — NÃO INTEGRAR
 
-Falha intencional de whitespace.  
+Falha intencional de whitespace.
