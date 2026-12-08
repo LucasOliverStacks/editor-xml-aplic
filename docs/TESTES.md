@@ -168,3 +168,7 @@ Validar Cargo.toml/Cargo.lock sincronizados em 0.11.0 (somente versão do pacote
 
 ### REG-042 — Complemento de distribuição (Refs #17)
 Conferir que a build exporta THIRD_PARTY_NOTICES.txt com grafo Windows e textos originais Cargo, Rust e Debian/MinGW/GCC; verificar ausência de arquivos faltantes, ambos ZIPs, conteúdo por arquitetura, checksums internos após extração e DOWNLOAD-SHA256SUMS.txt. O inventário versionado continua preliminar até conclusão da revisão de runtime. Mantenedor confirmou homologação funcional em 08/12/2026; SHA exato da homologação não informado. Validar pacote alterado na CI antes da promoção.
+
+
+## REG-043 — Publicação automática (Refs #21)
+Validar PR sem publicação, push main sem incremento (sem build de release), versão dev/RC (sem publicação automática), incremento estável em merge develop → main pelo proprietário com autorização e licenciamento no corpo do PR. Bloquear downgrade, push direto, merge por terceiro, ausência das linhas, tag/release existente, aviso preliminar, lock divergente, SHA obsoleto e artefatos desabilitados. Confirmar que dispatch validate/publish mantém regras anteriores. Não criar tag fictícia para teste. Publicação automática real somente na próxima versão autorizada.
