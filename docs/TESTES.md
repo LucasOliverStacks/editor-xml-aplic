@@ -155,3 +155,6 @@ Conferir consistência da convenção em AGENTS.md, CONTRIBUTING.md e template d
 ### Evidências do CI integrado à develop
 - PR #8 integrado no commit `45f76d15b694603a315b2e68d9b87abd29c361c6`. Execução [47927916310](https://github.com/LucasOliverStacks/editor-xml-aplic/actions/runs/47927916310), build 15.1: 36 testes Rust aprovados, ambos executáveis PE e SHA256 validados, artefato 16108049053 enviado. Push documental [47927290310](https://github.com/LucasOliverStacks/editor-xml-aplic/actions/runs/47927290310) aprovado sem compilação; PR exclusivamente documental em validação (Refs #9).
 - Proteções main/develop e tags v* configuradas pelo mantenedor, conforme confirmação de 07/12/2026; não verificadas independentemente. Orçamento zero com bloqueio e variável CI_ARTIFACTS_ENABLED=true confirmados pelo mantenedor. Checks obrigatórios devem ser ativados após validar o PR documental. Execução manual e fluxo main ainda pendentes até integrar workflow na branch padrão.
+
+### Teste temporário de proteção — não integrar
+Falha controlada de whitespace.  
