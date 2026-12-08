@@ -4,6 +4,8 @@ Histórico consolidado do README anterior e das entregas do projeto. As entradas
 
 ## [Unreleased]
 
+- Avisar sobre novas versões estáveis em segundo plano e abrir download oficial por arquitetura no navegador, sem atualização automática (Refs #24).
+
 - Automatizar publicação de nova versão estável após merge autorizado develop → main; manter contingência manual (Refs #21).
 
 - Preparar ZIPs portáteis por arquitetura com textos originais de terceiros coletados no ambiente de build, checksums internos e externos e verificação por extração (Refs #17). Sem mudança funcional ou de versão; validação e revisão final de licenciamento pendentes.
