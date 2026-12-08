@@ -115,6 +115,21 @@ jobs:
           cp dist/EditorXML-x86.exe dist/EditorXML-x64.exe LICENSE THIRD_PARTY_NOTICES.txt "$p/"
           printf 'Commit: %s\nTag: %s\nWorkflow: %s\nRun: %s\nAttempt: %s\nRun ID: %s\n' "$sha" "$TAG" "$GITHUB_WORKFLOW" "$GITHUB_RUN_NUMBER" "$GITHUB_RUN_ATTEMPT" "$GITHUB_RUN_ID" > "$p/BUILD-INFO.txt"
           (cd "$p" && sha256sum EditorXML-x86.exe EditorXML-x64.exe LICENSE THIRD_PARTY_NOTICES.txt BUILD-INFO.txt > SHA256SUMS.txt && sha256sum -c SHA256SUMS.txt)
+          # Each portable download carries the applicable notices, not just the EXE.
+          for arch in x86 x64; do
+            bundle="$RUNNER_TEMP/bundle-$arch"
+            mkdir -p "$bundle"
+            cp "$p/EditorXML-$arch.exe" "$p/LICENSE" "$p/THIRD_PARTY_NOTICES.txt" "$p/BUILD-INFO.txt" "$bundle/"
+            (cd "$bundle" && sha256sum "EditorXML-$arch.exe" LICENSE THIRD_PARTY_NOTICES.txt BUILD-INFO.txt > SHA256SUMS.txt && sha256sum -c SHA256SUMS.txt)
+            archive="$p/EditorXML-$TAG-$arch.zip"
+            (cd "$bundle" && zip -q "$archive" "EditorXML-$arch.exe" LICENSE THIRD_PARTY_NOTICES.txt BUILD-INFO.txt SHA256SUMS.txt)
+            unzip -t "$archive"
+            verify="$RUNNER_TEMP/verify-$arch"
+            mkdir -p "$verify"
+            unzip -q "$archive" -d "$verify"
+            (cd "$verify" && sha256sum -c SHA256SUMS.txt)
+          done
+          (cd "$p" && sha256sum "EditorXML-$TAG-x86.zip" "EditorXML-$TAG-x64.zip" > DOWNLOAD-SHA256SUMS.txt && sha256sum -c DOWNLOAD-SHA256SUMS.txt)
           artifact="release-candidate-$sha-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           printf 'sha=%s\ntag=%s\nprerelease=%s\nartifact=%s\n' "$sha" "$TAG" "$PRERELEASE" "$artifact" >> "$GITHUB_OUTPUT"
           printf 'Distribuição validada: %s (%s). Não implica publicação.\n' "$TAG" "$sha" >> "$GITHUB_STEP_SUMMARY"
@@ -159,6 +174,7 @@ jobs:
           gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "$ARTIFACT" --dir "$p"
           cd "$p"
           sha256sum -c SHA256SUMS.txt
+          sha256sum -c DOWNLOAD-SHA256SUMS.txt
           grep -Fxq "Commit: $SHA" BUILD-INFO.txt
           grep -Fxq "Tag: $TAG" BUILD-INFO.txt
           refs=$(gh api --paginate "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$TAG" --jq '.[].ref')
@@ -170,4 +186,4 @@ jobs:
           gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" -f "ref=refs/tags/$TAG" -f "sha=$SHA" >/dev/null
           flags=(--verify-tag --title "Editor XML APLIC $TAG" --generate-notes)
           if [[ "$PRERELEASE" == true ]]; then flags+=(--prerelease --latest=false); else flags+=(--latest); fi
-          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" "${flags[@]}" EditorXML-x86.exe EditorXML-x64.exe SHA256SUMS.txt BUILD-INFO.txt LICENSE THIRD_PARTY_NOTICES.txt
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" "${flags[@]}" "EditorXML-$TAG-x86.zip" "EditorXML-$TAG-x64.zip" DOWNLOAD-SHA256SUMS.txt
