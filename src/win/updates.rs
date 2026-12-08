@@ -42,17 +42,19 @@ fn head(path:&str, location:bool)->Result<(u32,String),()> { unsafe {
     Ok((status,value))
 }}
 fn arch()->&'static str{if cfg!(target_pointer_width="64"){"x64"}else{"x86"}}
+// TEMPORÁRIO — HOMOLOGAÇÃO #24: remover antes do merge.
+const TEST_VERSION:&str="0.10.0";
 fn query()->Result<Option<String>,()> {
     let (status,location)=head("/LucasOliverStacks/editor-xml-aplic/releases/latest",true)?;
     if !matches!(status,301|302|303|307|308){return Err(())}
     let version=updater::latest_tag(&location).ok_or(())?;
-    if !updater::newer(APP_VERSION,version){return Ok(None)}
+    if !updater::newer(TEST_VERSION,version){return Ok(None)}
     let url=updater::download(version,arch()).ok_or(())?;
     let (status,_)=head(url.strip_prefix("https://github.com").ok_or(())?,false)?;
     if !matches!(status,200|302|303|307){return Err(())}
     Ok(Some(version.to_owned()))
 }
-fn prefs()->Option<PathBuf>{std::env::var_os("LOCALAPPDATA").map(|p|PathBuf::from(p).join("EditorXMLAPLIC").join("updates.txt"))}
+fn prefs()->Option<PathBuf>{std::env::var_os("LOCALAPPDATA").map(|p|PathBuf::from(p).join("EditorXMLAPLIC").join("updates-homologacao.txt"))}
 pub(super) struct Updates {
     enabled:bool, ignored:String, shown:String, pending:Option<String>,
     rx:Option<Receiver<Result<Option<String>,()>>>, manual:bool, next:Instant,
@@ -75,7 +77,7 @@ impl Updates {
     pub(super) fn start(&mut self,manual:bool){
         self.manual|=manual;
         if self.rx.is_some(){return}
-        self.next=Instant::now()+Duration::from_secs(3600);
+        self.next=Instant::now()+Duration::from_secs(30);
         let (tx,rx)=mpsc::channel();
         if std::thread::Builder::new().name("update-check".into()).spawn(move||{let _=tx.send(query());}).is_ok(){self.rx=Some(rx);}else{self.manual=false;}
     }
@@ -104,11 +106,11 @@ impl Updates {
         let class=Class{style:0,proc:Some(notice_proc),cls:0,extra:0,instance:inst,icon:null_mut(),cursor:LoadCursorW(null_mut(),32512 as *const u16),bg:6 as H,menu:null(),name:name.as_ptr()};
         RegisterClassW(&class);
         let mut rect:Rect=std::mem::zeroed();GetWindowRect(self.owner,&mut rect);
-        let h=CreateWindowExW(0x80|0x10000,name.as_ptr(),wide("Nova versão disponível").as_ptr(),0x80c80000,rect.right-490,rect.top+80,470,210,self.owner,null_mut(),inst,null_mut());
+        let h=CreateWindowExW(0x80|0x10000,name.as_ptr(),wide("HOMOLOGAÇÃO — Nova versão disponível").as_ptr(),0x80c80000,rect.right-490,rect.top+80,470,210,self.owner,null_mut(),inst,null_mut());
         if h.is_null(){return}
         self.window=h;self.shown=v.to_owned();
         let place=|cl:&str,t:&str,id:usize,style:u32,x:i32,y:i32,w:i32,hh:i32|{let c=control(h,cl,t,id,style,0);MoveWindow(c,x,y,w,hh,1);};
-        place("STATIC",&format!("Versão atual: {APP_VERSION}     Nova versão: {v} ({})",arch()),1,0,12,12,430,24);
+        place("STATIC",&format!("Simulação: {TEST_VERSION}     Nova versão: {v} ({})",arch()),1,0,12,12,430,24);
         place("STATIC","O download não substitui o executável em uso.",2,0,12,44,430,22);
         place("BUTTON","&Consultar novidades",3,TAB,12,76,200,26);
         place("BUTTON","&Não avisar novamente sobre esta versão",4,TAB,12,108,430,25);
