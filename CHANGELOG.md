@@ -4,6 +4,8 @@ Histórico consolidado do README anterior e das entregas do projeto. As entradas
 
 ## [Unreleased]
 
+- Inventário integral de dependências, procedência declarada de código/ícone e coleta de evidências de licenciamento (ADR-032, Refs #15); publicação continua bloqueada até revisão final.
+
 - Workflow Release para preparação de distribuição, validação de versão/SHA, pacote com EXEs, licenças e checksums; publicação manual condicionada a autorização explícita (ADR-031, Refs #13). Sem release ou tag nesta entrega.
 
 - CI GitHub Actions com runner padrão, build existente, validação PE e SHA256, artefatos opcionais por sete dias e política obrigatória de custo zero (ADR-030, Refs #7).
