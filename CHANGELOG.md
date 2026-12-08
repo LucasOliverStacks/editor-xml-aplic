@@ -4,6 +4,8 @@ Histórico consolidado do README anterior e das entregas do projeto. As entradas
 
 ## [Unreleased]
 
+- Workflow Release para preparação de distribuição, validação de versão/SHA, pacote com EXEs, licenças e checksums; publicação manual condicionada a autorização explícita (ADR-031, Refs #13). Sem release ou tag nesta entrega.
+
 - CI GitHub Actions com runner padrão, build existente, validação PE e SHA256, artefatos opcionais por sete dias e política obrigatória de custo zero (ADR-030, Refs #7).
 
 - Metadados de compilação local e GitHub Actions, SHA e estado Git, data UTC, compilador, janela Sobre organizada em grupos nativos com cópia completa e link oficial (Refs #5).
