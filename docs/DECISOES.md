@@ -87,3 +87,7 @@ Merge commit de promoção develop → main pelo proprietário, versão estável
 
 ## ADR-033 — Aviso de atualização portátil (Refs #24)
 **Decisão:** consultar releases/latest do GitHub por WinHTTP HTTPS, em thread de trabalho, sem dependência Cargo nova nem servidor próprio. Validar tag estável e URL canônica, verificar ZIP da arquitetura do executável. Timer de 10s inicial e 60min recorrente; falhas automáticas silenciosas, verificação explícita informa erro. Notificação modeless sem roubar foco, adiada em edição/modal/minimização. Preferências por usuário em LOCALAPPDATA; não enviar XML, identificação ou telemetria pelo aplicativo (GitHub recebe dados usuais de conexão HTTP). Download pelo navegador, sem instalação/substituição automática/reinício. **Status:** integrado à develop no PR #25, homologação 18/18 confirmada; recorrência testada com intervalo acelerado de 30s, produção restaurada para 60min.
+
+
+### ADR-033 — Preservação de ISO-8859-1 (Refs #34)
+Aceitar UTF-8 e ISO-8859-1 declarado conforme compatibilidade informada pelo mantenedor com pré-validador APLIC. Texto e offsets internos UTF-8; mapear bytes Latin-1 diretamente para Unicode e fazer inversão estrita ao salvar, sem confundir com Windows-1252. Bloquear caracteres não representáveis antes da gravação; preservar declaração, bytes não editados, reparo UTF-8 previamente existente e hash dos bytes em disco. Não adicionar dependências nem conversão automática.
