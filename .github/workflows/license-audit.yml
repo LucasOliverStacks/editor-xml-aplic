@@ -34,7 +34,7 @@ jobs:
           docker image inspect editor-license-audit:local --format '{{.Id}}' > "$out/image-id.txt"
           git rev-parse HEAD > "$out/checkout.txt"
           sha256sum Cargo.lock Dockerfile > "$out/input-sha256.txt"
-          docker run --rm -v "$out:/audit" editor-license-audit:local bash -s <<'AUDIT'
+          docker run --rm -i -v "$out:/audit" editor-license-audit:local bash -s <<'AUDIT'
           set -euo pipefail
           cd /app
           rustc -vV > /audit/rustc.txt
