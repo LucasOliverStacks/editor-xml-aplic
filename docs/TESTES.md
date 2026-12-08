@@ -164,3 +164,7 @@ Conferir checkout e hashes Cargo.lock/Dockerfile; grafo por target, metadados, l
 
 ## REG-042 — Preparação da versão 0.11.0 (Refs #17)
 Validar Cargo.toml/Cargo.lock sincronizados em 0.11.0 (somente versão do pacote próprio alterada), CHANGELOG e build --locked. Conferir CI/Release de PR e checksums; executar ambos EXEs em Windows, verificar Sobre (versão 0.11.0, SHA e origem corretos), abertura de XML sintético, edição, filtros, duplicidade, inserção/exclusão, desfazer/refazer, salvamento e reabertura, manifesto hash e navegação por teclado. Confirmar ausência de perda de dados e regressões relevantes; não testar arquivos reais sem autorização. Antes de publicar, concluir avisos aplicáveis e obrigações runtime, homologar SHA final na main, validar dispatch validate e proteções, confirmar custo zero e autorização explícita de tag/release. Nenhuma publicação nesta etapa.
+
+
+### REG-042 — Complemento de distribuição (Refs #17)
+Conferir que a build exporta THIRD_PARTY_NOTICES.txt com grafo Windows e textos originais Cargo, Rust e Debian/MinGW/GCC; verificar ausência de arquivos faltantes, ambos ZIPs, conteúdo por arquitetura, checksums internos após extração e DOWNLOAD-SHA256SUMS.txt. O inventário versionado continua preliminar até conclusão da revisão de runtime. Mantenedor confirmou homologação funcional em 08/12/2026; SHA exato da homologação não informado. Validar pacote alterado na CI antes da promoção.
