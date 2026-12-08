@@ -172,3 +172,7 @@ Conferir que a build exporta THIRD_PARTY_NOTICES.txt com grafo Windows e textos 
 
 ## REG-043 — Publicação automática (Refs #21)
 Validar PR sem publicação, push main sem incremento (sem build de release), versão dev/RC (sem publicação automática), incremento estável em merge develop → main pelo proprietário com autorização e licenciamento no corpo do PR. Bloquear downgrade, push direto, merge por terceiro, ausência das linhas, tag/release existente, aviso preliminar, lock divergente, SHA obsoleto e artefatos desabilitados. Confirmar que dispatch validate/publish mantém regras anteriores. Não criar tag fictícia para teste. Publicação automática real somente na próxima versão autorizada.
+
+
+## REG-044 — Notificação de atualização (Refs #24)
+Testes unitários: comparação numérica, versão igual/anterior, pré-release atual, tag inválida/overflow, URL de terceiro rejeitada, arquitetura x86/x64. Homologar Windows em ambos EXEs: consulta manual sem atualização e sem internet; atraso inicial 10s e recorrência 60min; nenhuma interrupção de edição XML ou foco; aviso adiado em modal/minimização; teclado Tab/Esc e mnemônicos; fechar aviso, ignorar versão e persistir opção ao reabrir, reconsultar manualmente versão ignorada; abrir novidades/ZIP correto no navegador sem substituir EXE; alto contraste e DPI; encerrar sem serviço restante. Exercitar atualização disponível usando versão de teste anterior ou simulação controlada, sem publicar tag fictícia. Registrar evidências reais; não presumir homologação pelo CI.
