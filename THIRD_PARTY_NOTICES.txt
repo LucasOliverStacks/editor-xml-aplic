@@ -1,5 +1,5 @@
-Inventário preliminar — NÃO constitui conjunto completo de avisos de distribuição.
-Publicação bloqueada até revisão dos textos originais e dos componentes incorporados.
+Inventário de referência do licenciamento — os textos originais são coletados durante a compilação por collect-notices.sh e incluídos em cada ZIP de distribuição.
+Revisão e aprovação de distribuição pelo mantenedor em 08/12/2026 (Refs #17).
 
 Código próprio: The Unlicense (LICENSE), na medida dos direitos licenciáveis.
 Segundo confirmação do mantenedor em 07/12/2026 (horário local), o código foi
@@ -40,6 +40,5 @@ Rust: https://github.com/rust-lang/rust/tree/1.85.1 (LICENSE-MIT, LICENSE-APACHE
 MinGW-w64: https://github.com/mingw-w64/mingw-w64 (COPYING e avisos runtime)
 GCC: https://www.gnu.org/licenses/gcc-exception-3.1.html (exceção runtime, quando aplicável)
 
-Antes de publicar: conferir grafo por target, arquivos originais de licenças/avisos,
-componentes ligados e condições específicas. O inventário não substitui textos originais.
-Refs #15; evidências coletadas pelo workflow de auditoria; revisão humana pendente.
+Os ZIPs incluem os textos originais coletados na mesma build, incluindo licenças Cargo, Rust e avisos Debian/MinGW/GCC. O inventário versionado não substitui esses textos.
+Refs #15 e #17; artefato 16136436724: 68 seções, 11 dependências Windows, checksums internos e externos verificados. Aprovação do mantenedor registrada em 08/12/2026. Reavaliar em caso de mudança de dependências ou toolchain.
