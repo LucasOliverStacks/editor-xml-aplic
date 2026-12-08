@@ -1,6 +1,6 @@
 [package]
 name = "editor-xml"
-version = "0.11.0"
+version = "0.12.0"
 license = "Unlicense"
 rust-version = "1.85"
 edition = "2021"

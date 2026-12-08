@@ -83,3 +83,7 @@ Para novas branches de tarefa, criar ou identificar a issue antes da branch. Nom
 
 ## Complemento ADR-031 — Publicação automática (Refs #21)
 Merge commit de promoção develop → main pelo proprietário, versão estável crescente e duas linhas explícitas no PR autorizam publicação após validações. Push sem incremento e versões não estáveis não publicam; PRs nunca publicam. Manter dispatch manual, custo zero, proteção de tags, ausência de duplicidades e revisão humana de licenças. A release 0.11.0 já existe e não será republicada. Validação real do novo caminho automático pendente até próxima versão autorizada.
+
+
+## ADR-033 — Aviso de atualização portátil (Refs #24)
+**Decisão:** consultar releases/latest do GitHub por WinHTTP HTTPS, em thread de trabalho, sem dependência Cargo nova nem servidor próprio. Validar tag estável e URL canônica, verificar ZIP da arquitetura do executável. Timer de 10s inicial e 60min recorrente; falhas automáticas silenciosas, verificação explícita informa erro. Notificação modeless sem roubar foco, adiada em edição/modal/minimização. Preferências por usuário em LOCALAPPDATA; não enviar XML, identificação ou telemetria pelo aplicativo (GitHub recebe dados usuais de conexão HTTP). Download pelo navegador, sem instalação/substituição automática/reinício. **Status:** integrado à develop no PR #25, homologação 18/18 confirmada; recorrência testada com intervalo acelerado de 30s, produção restaurada para 60min.

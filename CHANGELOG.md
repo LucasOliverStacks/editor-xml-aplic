@@ -4,13 +4,17 @@ Histórico consolidado do README anterior e das entregas do projeto. As entradas
 
 ## [Unreleased]
 
-- Automatizar publicação de nova versão estável após merge autorizado develop → main; manter contingência manual (Refs #21).
+## [0.12.0]
 
-- Preparar ZIPs portáteis por arquitetura com textos originais de terceiros coletados no ambiente de build, checksums internos e externos e verificação por extração (Refs #17). Sem mudança funcional ou de versão; validação e revisão final de licenciamento pendentes.
+- Avisar sobre novas versões estáveis em segundo plano e abrir download oficial por arquitetura no navegador, sem atualização automática (Refs #24).
+
+- Automatizar publicação de nova versão estável após merge autorizado develop → main; manter contingência manual (Refs #21).
 
 ## [0.11.0]
 
-Versão preparada para homologação; tag e publicação oficial ainda não realizadas (Refs #17).
+Publicada em 08/12/2026, com homologação e licenciamento aprovados pelo mantenedor (Refs #17).
+
+- ZIPs portáteis por arquitetura com textos originais de terceiros, checksums internos e externos e verificação por extração (Refs #17).
 
 - Inventário integral de dependências, procedência declarada de código/ícone e coleta de evidências de licenciamento (ADR-032, Refs #15); publicação continua bloqueada até revisão final.
 
