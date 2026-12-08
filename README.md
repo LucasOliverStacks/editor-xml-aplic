@@ -4,7 +4,7 @@ Editor desktop nativo para visualizar, inserir, duplicar, editar e excluir regis
 
 [![Última versão](https://img.shields.io/github/v/release/LucasOliverStacks/editor-xml-aplic)](https://github.com/LucasOliverStacks/editor-xml-aplic/releases/latest) [![CI](https://github.com/LucasOliverStacks/editor-xml-aplic/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/LucasOliverStacks/editor-xml-aplic/actions/workflows/ci.yml) [![Downloads](https://img.shields.io/github/downloads/LucasOliverStacks/editor-xml-aplic/total)](https://github.com/LucasOliverStacks/editor-xml-aplic/releases) [![Licença](https://img.shields.io/github/license/LucasOliverStacks/editor-xml-aplic)](LICENSE)
 
-<a href="https://github.com/LucasOliverStacks/editor-xml-aplic/releases/latest"><img src="https://img.shields.io/badge/Baixar_%C3%BAltima_vers%C3%A3o-Windows_x86%2Fx64-0078D4?style=for-the-badge&amp;logo=windows&amp;logoColor=white" alt="Baixar última versão — Windows x86/x64" height="40"></a>
+[![Baixar última versão — Windows x86/x64](docs/images/download.svg)](https://github.com/LucasOliverStacks/editor-xml-aplic/releases/latest)
 
 **Gratuito e portátil.** Não requer instalação nem DLLs de terceiros. Escolha o ZIP x64 ou x86 na página de download.
 
