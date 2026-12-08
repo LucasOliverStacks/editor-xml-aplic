@@ -4,6 +4,12 @@ Histórico consolidado do README anterior e das entregas do projeto. As entradas
 
 ## [Unreleased]
 
+Nenhuma mudança posterior à preparação de 0.11.0 registrada.
+
+## [0.11.0]
+
+Versão preparada para homologação; tag e publicação oficial ainda não realizadas (Refs #17).
+
 - Inventário integral de dependências, procedência declarada de código/ícone e coleta de evidências de licenciamento (ADR-032, Refs #15); publicação continua bloqueada até revisão final.
 
 - Workflow Release para preparação de distribuição, validação de versão/SHA, pacote com EXEs, licenças e checksums; publicação manual condicionada a autorização explícita (ADR-031, Refs #13). Sem release ou tag nesta entrega.
@@ -23,7 +29,7 @@ Histórico consolidado do README anterior e das entregas do projeto. As entradas
 - 0.11.0-dev.2: build local gera Cargo.lock se ausente; CI exige arquivo existente; build permanece --locked.
 - Preparação 0.11.0-dev.1: licença proposta The Unlicense, arquivos comunitários, regras Git, geração do lockfile e build --locked.
 - Recursos Windows aceitam versão SemVer de desenvolvimento. Sem mudança nas funcionalidades XML.
-- CI/CD, validação local, avisos completos de terceiros e publicação ainda pendentes.
+- CI e preparação de distribuição integradas e testadas; homologação funcional final, execução manual na main, avisos completos de terceiros e publicação ainda pendentes.
 
 ## [0.10.5]
 
