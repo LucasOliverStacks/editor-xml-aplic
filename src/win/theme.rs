@@ -42,14 +42,14 @@ impl Theme{
  }
  pub unsafe fn paint_bg(&self,dc:H,r:&Rect){FillRect(dc,r,self.panel_brush);}
  pub unsafe fn ctl_color(&self,dc:H,input:bool)->L{SetTextColor(dc,self.colors.ink);SetBkColor(dc,if input{self.colors.bg}else{self.colors.panel});if input{self.bg_brush as L}else{self.panel_brush as L}}
- pub unsafe fn button(&self,d:&DrawItem,label:&str,primary:bool)->bool{if d.kind!=4{return false}let disabled=IsWindowEnabled(d.hwnd)==0;let down=d.state&1!=0;let p=self.colors;let fill=if !disabled&&(down||primary){p.accent}else if disabled{p.panel}else{p.bg};FillRect(d.dc,&d.rect,self.panel_brush);let brush=CreateSolidBrush(fill);let pen=CreatePen(0,1,p.border);let old_b=SelectObject(d.dc,brush);let old_p=SelectObject(d.dc,pen);let radius=1;RoundRect(d.dc,d.rect.left,d.rect.top,d.rect.right,d.rect.bottom,radius,radius);SelectObject(d.dc,old_b);SelectObject(d.dc,old_p);DeleteObject(brush);DeleteObject(pen);let old_f=SelectObject(d.dc,GetStockObject(17));SetBkMode(d.dc,1);SetTextColor(d.dc,if disabled{rgb(151,159,170)}else if down||primary{p.selected}else{p.ink});let mut r=Rect{left:d.rect.left+3,top:d.rect.top,right:d.rect.right-3,bottom:d.rect.bottom};
+ pub unsafe fn button(&self,d:&DrawItem,label:&str,primary:bool)->bool{if d.kind!=4{return false}let disabled=IsWindowEnabled(d.hwnd)==0;let down=d.state&1!=0;let p=self.colors;let fill=if !disabled&&(down||primary){p.accent}else if disabled{p.panel}else{p.bg};FillRect(d.dc,&d.rect,self.panel_brush);let brush=CreateSolidBrush(fill);let pen=CreatePen(0,1,p.border);let old_b=SelectObject(d.dc,brush);let old_p=SelectObject(d.dc,pen);let radius=1;RoundRect(d.dc,d.rect.left,d.rect.top,d.rect.right,d.rect.bottom,radius,radius);SelectObject(d.dc,old_b);SelectObject(d.dc,old_p);DeleteObject(brush);DeleteObject(pen);let notice=matches!(d.id,3..=6);let font=if notice{SendMessageW(d.hwnd,0x31,0,0) as H}else{null_mut()};let old_f=SelectObject(d.dc,if font.is_null(){GetStockObject(17)}else{font});SetBkMode(d.dc,1);SetTextColor(d.dc,if disabled{rgb(151,159,170)}else if down||primary{p.selected}else{p.ink});let mut r=Rect{left:d.rect.left+3,top:d.rect.top,right:d.rect.right-3,bottom:d.rect.bottom};
  let size=16;let size=(size*GetDpiForWindow(d.hwnd).max(96) as i32/96).min((r.bottom-r.top-4).max(1));
- let label=wide(label);let mut measure=Rect{left:0,top:0,right:0,bottom:0};DrawTextW(d.dc,label.as_ptr(),-1,&mut measure,0x400|0x20|0x800);
+ let prefix=if notice{0}else{0x800};let label=wide(label);let mut measure=Rect{left:0,top:0,right:0,bottom:0};DrawTextW(d.dc,label.as_ptr(),-1,&mut measure,0x400|0x20|prefix);
  if !icons::paths(d.id).is_empty() && r.right-r.left>=size+5+measure.right {
   let x=r.left+(r.right-r.left-size-5-measure.right)/2;
   let color=if disabled{rgb(151,159,170)}else if down||primary{p.selected}else{match d.id{101|132=>rgb(150,106,20),102=>p.accent,103|212|222=>rgb(32,125,74),105|109|210|211|213=>rgb(173,55,55),_=>p.ink}};
-  icons::draw(d.dc,d.id,x,r.top+(r.bottom-r.top-size)/2,size,color);r.left=x+size+5;DrawTextW(d.dc,label.as_ptr(),-1,&mut r,0x4|0x20|0x800);
- }else{DrawTextW(d.dc,label.as_ptr(),-1,&mut r,0x1|0x4|0x20|0x800);}
+  icons::draw(d.dc,d.id,x,r.top+(r.bottom-r.top-size)/2,size,color);r.left=x+size+5;DrawTextW(d.dc,label.as_ptr(),-1,&mut r,0x4|0x20|prefix);
+ }else{DrawTextW(d.dc,label.as_ptr(),-1,&mut r,0x1|0x4|0x20|prefix);}
  if !old_f.is_null(){SelectObject(d.dc,old_f);}if d.state&0x10!=0{let focus=Rect{left:d.rect.left+3,top:d.rect.top+3,right:d.rect.right-3,bottom:d.rect.bottom-3};DrawFocusRect(d.dc,&focus);}true}
 }
 impl Drop for Theme{fn drop(&mut self){unsafe{for h in [self.bg_brush,self.panel_brush]{if !h.is_null(){DeleteObject(h);}}}}}
