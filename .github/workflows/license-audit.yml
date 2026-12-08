@@ -69,9 +69,21 @@ jobs:
           for pkg in $(dpkg-query -W -f='${Package}\n' | grep -E 'mingw|^gcc|^libgcc|^binutils'); do
             if [ -f "/usr/share/doc/$pkg/copyright" ]; then cp -L "/usr/share/doc/$pkg/copyright" "/audit/toolchain/debian/$pkg.txt"; fi
           done
+          # Preserve Debian common-license texts referenced by package copyright files.
+          mkdir -p /audit/toolchain/debian/common-licenses
+          cp -L /usr/share/common-licenses/* /audit/toolchain/debian/common-licenses/
+          # Capture exact runtime archive provenance and dependency versions.
+          for arch in i686 x86_64; do
+            "$arch-w64-mingw32-gcc" -print-search-dirs > "/audit/toolchain/search-$arch.txt"
+            for lib in libgcc.a libgcc_eh.a libmingw32.a libmingwex.a libmsvcrt.a libwinpthread.a; do
+              archive=$("$arch-w64-mingw32-gcc" -print-file-name="$lib")
+              if [ -f "$archive" ]; then sha256sum "$archive"; fi
+            done > "/audit/toolchain/runtime-$arch.sha256"
+          done
           chmod -R a+rX /audit
           AUDIT
           (cd "$out" && find . -type f ! -name EVIDENCE-SHA256.txt -print0 | sort -z | xargs -0 sha256sum > EVIDENCE-SHA256.txt)
+          (cd "$out" && sha256sum -c EVIDENCE-SHA256.txt)
           cat "$out/tree-i686-pc-windows-gnu.txt" "$out/tree-x86_64-pc-windows-gnu.txt"
       - name: Guardar evidências temporárias
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
