@@ -4,7 +4,7 @@ Histórico consolidado do README anterior e das entregas do projeto. As entradas
 
 ## [Unreleased]
 
-- Refinar a janela de atualização com cabeçalho, informações agrupadas, ações alinhadas e escala DPI, mantendo a consulta e o download existentes (Refs #29).
+- Refinar a janela de atualização com cabeçalho, informações agrupadas, ações alinhadas com ícones vetoriais e escala DPI, mantendo a consulta e o download existentes (Refs #29).
 
 ## [0.12.0]
 
