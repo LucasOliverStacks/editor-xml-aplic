@@ -4,9 +4,15 @@ Editor desktop nativo para visualizar, inserir, duplicar, editar e excluir regis
 
 [![Última versão](https://img.shields.io/github/v/release/LucasOliverStacks/editor-xml-aplic)](https://github.com/LucasOliverStacks/editor-xml-aplic/releases/latest) [![CI](https://github.com/LucasOliverStacks/editor-xml-aplic/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/LucasOliverStacks/editor-xml-aplic/actions/workflows/ci.yml) [![Downloads](https://img.shields.io/github/downloads/LucasOliverStacks/editor-xml-aplic/total)](https://github.com/LucasOliverStacks/editor-xml-aplic/releases) [![Licença](https://img.shields.io/github/license/LucasOliverStacks/editor-xml-aplic)](LICENSE)
 
-[![Baixar última versão](https://img.shields.io/badge/Baixar_última_versão-Windows_x86%2Fx64-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/LucasOliverStacks/editor-xml-aplic/releases/latest)
+[![Baixar última versão](https://img.shields.io/badge/Baixar_%C3%BAltima_vers%C3%A3o-Windows_x86%2Fx64-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/LucasOliverStacks/editor-xml-aplic/releases/latest)
 
 **Gratuito e portátil.** Não requer instalação nem DLLs de terceiros. Escolha o ZIP x64 ou x86 na página de download.
+
+## Capturas de tela
+
+![Editor XML APLIC com tabela de registros fictícios e gerador de manifesto MD5](docs/images/gerador-hash.webp)
+
+*Editor XML APLIC v0.13.0 — edição de registros e geração de manifesto MD5 com dados fictícios.*
 
 ## Utilização
 Windows 10 ou 11 em Intel/AMD. Execute `EditorXML-x64.exe` (preferencial em Windows x64) ou `EditorXML-x86.exe` (Windows 10 x86 ou WOW64 em Windows x64). Não requer instalador. Windows 11 não possui edição x86. Abra pelo botão Abrir, Ctrl+O, ou passe o caminho do XML como primeiro argumento. Para associação opcional: botão direito no XML > Abrir com > Escolher outro aplicativo > selecionar EXE; escolher Sempre afeta a associação de XMLs do usuário.
