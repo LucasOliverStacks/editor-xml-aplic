@@ -157,4 +157,4 @@ Conferir consistência da convenção em AGENTS.md, CONTRIBUTING.md e template d
 - Proteções main/develop e tags v* configuradas pelo mantenedor, conforme confirmação de 07/12/2026; não verificadas independentemente. Orçamento zero com bloqueio e variável CI_ARTIFACTS_ENABLED=true confirmados pelo mantenedor. Checks obrigatórios devem ser ativados após validar o PR documental. Execução manual e fluxo main ainda pendentes até integrar workflow na branch padrão.
 
 ### Teste temporário de proteção — não integrar
-Falha controlada de whitespace.  
+Falha controlada de whitespace.
