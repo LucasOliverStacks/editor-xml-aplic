@@ -55,13 +55,13 @@ fn query()->Result<Option<String>,()> {
     let (status,location)=head("/LucasOliverStacks/editor-xml-aplic/releases/latest",true)?;
     if !matches!(status,301|302|303|307|308){return Err(())}
     let version=updater::latest_tag(&location).ok_or(())?;
-    if !updater::newer(APP_VERSION,version){return Ok(None)}
+    if !updater::newer("0.11.0",version){return Ok(None)}
     let url=updater::download(version,arch()).ok_or(())?;
     let (status,_)=head(url.strip_prefix("https://github.com").ok_or(())?,false)?;
     if !matches!(status,200|302|303|307){return Err(())}
     Ok(Some(version.to_owned()))
 }
-fn prefs()->Option<PathBuf>{std::env::var_os("LOCALAPPDATA").map(|p|PathBuf::from(p).join("EditorXMLAPLIC").join("updates.txt"))}
+fn prefs()->Option<PathBuf>{std::env::var_os("LOCALAPPDATA").map(|p|PathBuf::from(p).join("EditorXMLAPLIC").join("updates-homologacao-visual.txt"))}
 pub(super) struct Updates {
     enabled:bool, ignored:String, shown:String, pending:Option<String>,
     rx:Option<Receiver<Result<Option<String>,()>>>, manual:bool, next:Instant,
@@ -126,7 +126,7 @@ impl Updates {
             x=x.max(monitor.work.left).min((monitor.work.right-width).max(monitor.work.left));
             y=y.max(monitor.work.top).min((monitor.work.bottom-height).max(monitor.work.top));
         }
-        let h=CreateWindowExW(ex,name.as_ptr(),wide("Atualizações — Editor XML APLIC").as_ptr(),style,x,y,width,height,self.owner,null_mut(),inst,null_mut());
+        let h=CreateWindowExW(ex,name.as_ptr(),wide("HOMOLOGAÇÃO — Atualizações").as_ptr(),style,x,y,width,height,self.owner,null_mut(),inst,null_mut());
         if h.is_null(){return}
         let body=CreateFontW(-scale(14),0,0,0,400,0,0,0,1,0,0,0,0,wide("Segoe UI").as_ptr());
         let heading=CreateFontW(-scale(23),0,0,0,600,0,0,0,1,0,0,0,0,wide("Segoe UI").as_ptr());
@@ -145,7 +145,7 @@ impl Updates {
         place("STATIC","Versão instalada",14,0,36,104,138,20);
         place("STATIC","Nova versão",15,0,186,104,138,20);
         place("STATIC","Arquitetura",16,0,336,104,148,20);
-        place("STATIC",APP_VERSION,17,0,36,130,138,24);
+        place("STATIC","0.11.0",17,0,36,130,138,24);
         let latest=place("STATIC",v,18,0,186,127,138,30);
         if !heading.is_null(){SendMessageW(latest,0x30,heading as W,1);}
         place("STATIC",if arch()=="x64"{"64 bits (x64)"}else{"32 bits (x86)"},19,0,336,130,148,24);
