@@ -99,7 +99,9 @@ jobs:
             git rev-parse HEAD^2 >/dev/null
             prs=$(gh api --paginate "repos/$GITHUB_REPOSITORY/commits/$sha/pulls" --jq '.[] | select(.merged_at != null and .merge_commit_sha == "'"$sha"'" and .base.ref == "main" and .head.ref == "develop" and .head.repo.full_name == "'"$GITHUB_REPOSITORY"'") | .number')
             [[ "$prs" =~ ^[0-9]+$ ]]
-            # The explicit release authorization is part of the reviewed PR body.
+            # Only the repository owner may authorize the promotion by merging.
+            merger=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$prs" --jq .merged_by.login)
+            test "$merger" = "$GITHUB_REPOSITORY_OWNER"
             body=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$prs" --jq .body)
             grep -Fxq "PUBLICAR AUTOMATICAMENTE $tag" <<< "$body"
             grep -Fxq "LICENCIAMENTO E HOMOLOGACAO APROVADOS $tag" <<< "$body"
