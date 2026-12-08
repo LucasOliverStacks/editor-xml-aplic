@@ -14,6 +14,8 @@ on:
       - 'assets/**'
       - 'LICENSE'
       - 'THIRD_PARTY_NOTICES.txt'
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       mode:
@@ -33,9 +35,10 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
 
 concurrency:
-  group: release-${{ github.event_name == 'workflow_dispatch' && 'manual' || github.event.pull_request.number }}
+  group: release-${{ github.event_name != 'pull_request' && 'main' || github.event.pull_request.number }}
   cancel-in-progress: false
 
 jobs:
@@ -49,6 +52,7 @@ jobs:
       tag: ${{ steps.package.outputs.tag }}
       prerelease: ${{ steps.package.outputs.prerelease }}
       artifact: ${{ steps.package.outputs.artifact }}
+      publish: ${{ steps.version.outputs.publish }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -65,6 +69,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_ENABLED: ${{ vars.RELEASE_PUBLISH_ENABLED }}
           ARTIFACTS_ENABLED: ${{ vars.CI_ARTIFACTS_ENABLED }}
+          BEFORE: ${{ github.event.before }}
         run: |
           set -euo pipefail
           sha=$(git rev-parse HEAD)
@@ -78,6 +83,29 @@ jobs:
           tag="v$version"
           prerelease=false
           if [[ "$version" == *-* ]]; then prerelease=true; fi
+          publish=false
+          if [[ "$EVENT" == push ]]; then
+            test "$GITHUB_REF" = refs/heads/main
+            # Only an increasing stable version on an approved promotion merge.
+            previous=$(git show "$BEFORE:Cargo.toml" | python3 -c 'import sys,tomllib; print(tomllib.loads(sys.stdin.read())["package"]["version"])')
+            if [[ "$version" == "$previous" || "$prerelease" == true ]]; then
+              echo "publish=false" >> "$GITHUB_OUTPUT"
+              echo "Sem nova versão estável; publicação ignorada." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            VERSION="$version" PREVIOUS="$previous" python3 -c 'import os,re; v=os.environ["VERSION"]; p=os.environ["PREVIOUS"]; assert re.fullmatch(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)",v); assert tuple(map(int,v.split("."))) > tuple(map(int,p.split("-")[0].split(".")))'
+            # Verify the actual merge and maintainer-authored promotion PR.
+            test "$(git rev-parse HEAD^1)" = "$BEFORE"
+            git rev-parse HEAD^2 >/dev/null
+            prs=$(gh api --paginate "repos/$GITHUB_REPOSITORY/commits/$sha/pulls" --jq '.[] | select(.merged_at != null and .merge_commit_sha == "'"$sha"'" and .base.ref == "main" and .head.ref == "develop" and .head.repo.full_name == "'"$GITHUB_REPOSITORY"'") | .number')
+            [[ "$prs" =~ ^[0-9]+$ ]]
+            # The explicit release authorization is part of the reviewed PR body.
+            body=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$prs" --jq .body)
+            grep -Fxq "PUBLICAR AUTOMATICAMENTE $tag" <<< "$body"
+            grep -Fxq "LICENCIAMENTO E HOMOLOGACAO APROVADOS $tag" <<< "$body"
+            test "$ARTIFACTS_ENABLED" = true
+            publish=true
+          fi
           if [[ "$EVENT" == workflow_dispatch ]]; then
             test "$GITHUB_REF" = refs/heads/main
             test "$sha" = "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)"
@@ -88,17 +116,27 @@ jobs:
               [[ "$tag" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-(alpha|beta|rc)\.(0|[1-9][0-9]*))?$ ]]
               test "$TAG" = "$tag"
               test "$CONFIRMATION" = "PUBLICAR $tag $sha"
-              # Fail closed until licensing review replaces the preliminary inventory.
-              ! grep -qiE 'preliminar|Antes de publicar|NÃO constitui' THIRD_PARTY_NOTICES.txt || exit 1
-              VERSION="$version" python3 -c 'import os; v=os.environ["VERSION"]; assert any(line.rstrip("\n") == "## ["+v+"]" or line.startswith("## ["+v+"] — ") for line in open("CHANGELOG.md"))'
+              publish=true
             else
               test "$MODE" = validate
             fi
           fi
+          if [[ "$publish" == true ]]; then
+            test "$sha" = "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)"
+            ! grep -qiE 'preliminar|Antes de publicar|NÃO constitui' THIRD_PARTY_NOTICES.txt || exit 1
+            VERSION="$version" python3 -c 'import os; v=os.environ["VERSION"]; assert any(line.rstrip("\n") == "## ["+v+"]" or line.startswith("## ["+v+"] — ") for line in open("CHANGELOG.md"))'
+            refs=$(gh api --paginate "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$tag" --jq '.[].ref')
+            ! grep -Fxq "refs/tags/$tag" <<< "$refs" || exit 1
+            releases=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[].tag_name')
+            ! grep -Fxq "$tag" <<< "$releases" || exit 1
+          fi
+          printf 'publish=%s\n' "$publish" >> "$GITHUB_OUTPUT"
           printf 'tag=%s\nprerelease=%s\n' "$tag" "$prerelease" >> "$GITHUB_OUTPUT"
       - name: Testar e compilar x86 e x64
+        if: github.event_name != 'push' || steps.version.outputs.publish == 'true'
         run: ./build.sh
       - name: Montar e verificar distribuição
+        if: github.event_name != 'push' || steps.version.outputs.publish == 'true'
         id: package
         shell: bash
         env:
@@ -137,7 +175,7 @@ jobs:
           printf 'sha=%s\ntag=%s\nprerelease=%s\nartifact=%s\n' "$sha" "$TAG" "$PRERELEASE" "$artifact" >> "$GITHUB_OUTPUT"
           printf 'Distribuição validada: %s (%s). Não implica publicação.\n' "$TAG" "$sha" >> "$GITHUB_STEP_SUMMARY"
       - name: Guardar pacote temporário
-        if: vars.CI_ARTIFACTS_ENABLED == 'true'
+        if: vars.CI_ARTIFACTS_ENABLED == 'true' && (github.event_name != 'push' || steps.version.outputs.publish == 'true')
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: ${{ steps.package.outputs.artifact }}
@@ -148,7 +186,7 @@ jobs:
   publish:
     name: Publicar release autorizada
     needs: prepare
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.event.repository.private == false && inputs.mode == 'publish' && vars.RELEASE_PUBLISH_ENABLED == 'true' && vars.CI_ARTIFACTS_ENABLED == 'true'
+    if: needs.prepare.outputs.publish == 'true' && github.ref == 'refs/heads/main' && github.event.repository.private == false && vars.CI_ARTIFACTS_ENABLED == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -168,8 +206,12 @@ jobs:
         run: |
           set -euo pipefail
           test "$SHA" = "$GITHUB_SHA"
-          test "$TAG" = "$REQUESTED_TAG"
-          test "$CONFIRMATION" = "PUBLICAR $TAG $SHA"
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            test "$TAG" = "$REQUESTED_TAG"
+            test "$CONFIRMATION" = "PUBLICAR $TAG $SHA"
+          else
+            test "$GITHUB_EVENT_NAME" = push
+          fi
           [[ "$TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-(alpha|beta|rc)\.(0|[1-9][0-9]*))?$ ]]
           test "$SHA" = "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)"
           p="$RUNNER_TEMP/release-package"
