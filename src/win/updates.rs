@@ -130,6 +130,6 @@ impl Updates {
 }
 impl Drop for Updates{fn drop(&mut self){unsafe{KillTimer(self.owner,924);}}}
 unsafe extern "system" fn notice_proc(h:H,m:u32,w:W,l:L)->R{
-    if m==0x111||m==0x10{let id=if m==0x10{6}else{w&0xffff};PostMessageW(GetWindow(h,4),0x111,320+id,0);return 0}
+    if m==0x111||m==0x10{let id=if m==0x10||w&0xffff==2{6}else{w&0xffff};PostMessageW(GetWindow(h,4),0x111,320+id,0);return 0}
     DefWindowProcW(h,m,w,l)
 }
