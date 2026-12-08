@@ -1,0 +1,192 @@
+name: Release
+on:
+  pull_request:
+    branches: [develop, main]
+    paths:
+      - '.github/workflows/release.yml'
+      - 'build.sh'
+      - 'collect-notices.sh'
+      - 'Dockerfile'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'build.rs'
+      - 'src/**'
+      - 'assets/**'
+      - 'LICENSE'
+      - 'THIRD_PARTY_NOTICES.txt'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Validar sem publicar ou publicar explicitamente'
+        type: choice
+        options: [validate, publish]
+        default: validate
+        required: true
+      tag:
+        description: 'Tag exata vX.Y.Z ou vX.Y.Z-rc.N / beta.N / alpha.N'
+        type: string
+        required: false
+      confirmation:
+        description: 'Para publicar: PUBLICAR seguido da tag e SHA completo'
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.event_name == 'workflow_dispatch' && 'manual' || github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    name: Preparar distribuição
+    if: github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      sha: ${{ steps.package.outputs.sha }}
+      tag: ${{ steps.package.outputs.tag }}
+      prerelease: ${{ steps.package.outputs.prerelease }}
+      artifact: ${{ steps.package.outputs.artifact }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Validar autorização e versão
+        id: version
+        shell: bash
+        env:
+          EVENT: ${{ github.event_name }}
+          MODE: ${{ inputs.mode }}
+          TAG: ${{ inputs.tag }}
+          CONFIRMATION: ${{ inputs.confirmation }}
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_ENABLED: ${{ vars.RELEASE_PUBLISH_ENABLED }}
+          ARTIFACTS_ENABLED: ${{ vars.CI_ARTIFACTS_ENABLED }}
+        run: |
+          set -euo pipefail
+          sha=$(git rev-parse HEAD)
+          test "$sha" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain --untracked-files=all)"
+          git ls-files --error-unmatch Cargo.lock LICENSE THIRD_PARTY_NOTICES.txt
+          test -s Cargo.lock && test -s LICENSE && test -s THIRD_PARTY_NOTICES.txt
+          version=$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml","rb"))["package"]["version"])')
+          locked=$(python3 -c 'import tomllib; print(next(p["version"] for p in tomllib.load(open("Cargo.lock","rb"))["package"] if p["name"]=="editor-xml"))')
+          test "$version" = "$locked"
+          tag="v$version"
+          prerelease=false
+          if [[ "$version" == *-* ]]; then prerelease=true; fi
+          if [[ "$EVENT" == workflow_dispatch ]]; then
+            test "$GITHUB_REF" = refs/heads/main
+            test "$sha" = "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)"
+            if [[ -n "$TAG" ]]; then test "$TAG" = "$tag"; fi
+            if [[ "$MODE" == publish ]]; then
+              test "$RELEASE_ENABLED" = true
+              test "$ARTIFACTS_ENABLED" = true
+              [[ "$tag" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-(alpha|beta|rc)\.(0|[1-9][0-9]*))?$ ]]
+              test "$TAG" = "$tag"
+              test "$CONFIRMATION" = "PUBLICAR $tag $sha"
+              # Fail closed until licensing review replaces the preliminary inventory.
+              ! grep -qiE 'preliminar|Antes de publicar|NÃO constitui' THIRD_PARTY_NOTICES.txt || exit 1
+              VERSION="$version" python3 -c 'import os; v=os.environ["VERSION"]; assert any(line.rstrip("\n") == "## ["+v+"]" or line.startswith("## ["+v+"] — ") for line in open("CHANGELOG.md"))'
+            else
+              test "$MODE" = validate
+            fi
+          fi
+          printf 'tag=%s\nprerelease=%s\n' "$tag" "$prerelease" >> "$GITHUB_OUTPUT"
+      - name: Testar e compilar x86 e x64
+        run: ./build.sh
+      - name: Montar e verificar distribuição
+        id: package
+        shell: bash
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+          PRERELEASE: ${{ steps.version.outputs.prerelease }}
+        run: |
+          set -euo pipefail
+          sha=$(git rev-parse HEAD)
+          test -s dist/EditorXML-x86.exe
+          test -s dist/EditorXML-x64.exe
+          file dist/EditorXML-x86.exe | grep -E 'PE32 executable.*Intel 80386'
+          file dist/EditorXML-x64.exe | grep -E 'PE32\+ executable.*x86-64'
+          mkdir -p "$RUNNER_TEMP/release-package"
+          p="$RUNNER_TEMP/release-package"
+          test -s dist/THIRD_PARTY_NOTICES.txt
+          cp dist/EditorXML-x86.exe dist/EditorXML-x64.exe LICENSE "$p/"
+          cp dist/THIRD_PARTY_NOTICES.txt "$p/THIRD_PARTY_NOTICES.txt"
+          printf 'Commit: %s\nTag: %s\nWorkflow: %s\nRun: %s\nAttempt: %s\nRun ID: %s\n' "$sha" "$TAG" "$GITHUB_WORKFLOW" "$GITHUB_RUN_NUMBER" "$GITHUB_RUN_ATTEMPT" "$GITHUB_RUN_ID" > "$p/BUILD-INFO.txt"
+          (cd "$p" && sha256sum EditorXML-x86.exe EditorXML-x64.exe LICENSE THIRD_PARTY_NOTICES.txt BUILD-INFO.txt > SHA256SUMS.txt && sha256sum -c SHA256SUMS.txt)
+          # Each portable download carries the applicable notices, not just the EXE.
+          for arch in x86 x64; do
+            bundle="$RUNNER_TEMP/bundle-$arch"
+            mkdir -p "$bundle"
+            cp "$p/EditorXML-$arch.exe" "$p/LICENSE" "$p/THIRD_PARTY_NOTICES.txt" "$p/BUILD-INFO.txt" "$bundle/"
+            (cd "$bundle" && sha256sum "EditorXML-$arch.exe" LICENSE THIRD_PARTY_NOTICES.txt BUILD-INFO.txt > SHA256SUMS.txt && sha256sum -c SHA256SUMS.txt)
+            archive="$p/EditorXML-$TAG-$arch.zip"
+            (cd "$bundle" && zip -q "$archive" "EditorXML-$arch.exe" LICENSE THIRD_PARTY_NOTICES.txt BUILD-INFO.txt SHA256SUMS.txt)
+            unzip -t "$archive"
+            verify="$RUNNER_TEMP/verify-$arch"
+            mkdir -p "$verify"
+            unzip -q "$archive" -d "$verify"
+            (cd "$verify" && sha256sum -c SHA256SUMS.txt)
+          done
+          (cd "$p" && sha256sum "EditorXML-$TAG-x86.zip" "EditorXML-$TAG-x64.zip" > DOWNLOAD-SHA256SUMS.txt && sha256sum -c DOWNLOAD-SHA256SUMS.txt)
+          artifact="release-candidate-$sha-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          printf 'sha=%s\ntag=%s\nprerelease=%s\nartifact=%s\n' "$sha" "$TAG" "$PRERELEASE" "$artifact" >> "$GITHUB_OUTPUT"
+          printf 'Distribuição validada: %s (%s). Não implica publicação.\n' "$TAG" "$sha" >> "$GITHUB_STEP_SUMMARY"
+      - name: Guardar pacote temporário
+        if: vars.CI_ARTIFACTS_ENABLED == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ${{ steps.package.outputs.artifact }}
+          path: ${{ runner.temp }}/release-package/
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Publicar release autorizada
+    needs: prepare
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.event.repository.private == false && inputs.mode == 'publish' && vars.RELEASE_PUBLISH_ENABLED == 'true' && vars.CI_ARTIFACTS_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Conferir pacote e publicar
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ needs.prepare.outputs.sha }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+          PRERELEASE: ${{ needs.prepare.outputs.prerelease }}
+          ARTIFACT: ${{ needs.prepare.outputs.artifact }}
+          CONFIRMATION: ${{ inputs.confirmation }}
+          REQUESTED_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          test "$SHA" = "$GITHUB_SHA"
+          test "$TAG" = "$REQUESTED_TAG"
+          test "$CONFIRMATION" = "PUBLICAR $TAG $SHA"
+          [[ "$TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-(alpha|beta|rc)\.(0|[1-9][0-9]*))?$ ]]
+          test "$SHA" = "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)"
+          p="$RUNNER_TEMP/release-package"
+          mkdir -p "$p"
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "$ARTIFACT" --dir "$p"
+          cd "$p"
+          sha256sum -c SHA256SUMS.txt
+          sha256sum -c DOWNLOAD-SHA256SUMS.txt
+          grep -Fxq "Commit: $SHA" BUILD-INFO.txt
+          grep -Fxq "Tag: $TAG" BUILD-INFO.txt
+          refs=$(gh api --paginate "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$TAG" --jq '.[].ref')
+          if grep -Fxq "refs/tags/$TAG" <<< "$refs"; then echo "Tag já existe"; exit 1; fi
+          releases=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[].tag_name')
+          if grep -Fxq "$TAG" <<< "$releases"; then echo "Release já existe"; exit 1; fi
+          test "$SHA" = "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)"
+          # Create the exact immutable tag; no force/update/delete or overwrite.
+          gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" -f "ref=refs/tags/$TAG" -f "sha=$SHA" >/dev/null
+          flags=(--verify-tag --title "Editor XML APLIC $TAG" --generate-notes)
+          if [[ "$PRERELEASE" == true ]]; then flags+=(--prerelease --latest=false); else flags+=(--latest); fi
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" "${flags[@]}" "EditorXML-$TAG-x86.zip" "EditorXML-$TAG-x64.zip" DOWNLOAD-SHA256SUMS.txt

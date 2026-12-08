@@ -9,6 +9,28 @@ fn main(){
         Command::new("date").args(["-u","+%Y-%m-%d %H:%M UTC"]).output().ok().filter(|o|o.status.success()).map(|o|String::from_utf8_lossy(&o.stdout).trim().to_owned()).unwrap_or_else(||"Não disponível".into())
     });
     println!("cargo:rustc-env=APP_BUILD_DATE={date}");
+    // Only accept printable single-line metadata; missing inputs are explicit.
+    for key in ["APP_GIT_SHA","APP_GIT_STATE","APP_BUILD_ORIGIN","APP_RUN_NUMBER","APP_RUN_ATTEMPT","APP_RUN_ID","APP_WORKFLOW"] {
+        println!("cargo:rerun-if-env-changed={key}");
+        let value=env::var(key).unwrap_or_default();
+        let value=value.trim();
+        let valid=!value.is_empty() && value.chars().all(|c| !c.is_control()) && match key {
+            "APP_GIT_SHA"=>matches!(value.len(),40|64)&&value.bytes().all(|b|b.is_ascii_hexdigit()),
+            "APP_GIT_STATE"=>matches!(value,"Clean"|"Dirty"|"Unknown"),
+            "APP_BUILD_ORIGIN"=>matches!(value,"Local"|"GitHub Actions"|"Unknown"),
+            "APP_RUN_NUMBER"|"APP_RUN_ATTEMPT"|"APP_RUN_ID"=>value.bytes().all(|b|b.is_ascii_digit()),
+            _=>true,
+        };
+        let fallback=match key {"APP_GIT_SHA"=>"unknown","APP_GIT_STATE"|"APP_BUILD_ORIGIN"=>"Unknown",_=>"Não disponível"};
+        println!("cargo:rustc-env={key}={}",if valid {value}else{fallback});
+    }
+    println!("cargo:rerun-if-env-changed=RUSTC");
+    let compiler=Command::new(env::var_os("RUSTC").unwrap_or_else(||"rustc".into()))
+        .arg("--version").output().ok().filter(|o|o.status.success())
+        .and_then(|o|String::from_utf8(o.stdout).ok())
+        .map(|s|s.trim().to_owned()).filter(|s|!s.is_empty()&&!s.chars().any(char::is_control))
+        .unwrap_or_else(||"Não disponível".into());
+    println!("cargo:rustc-env=APP_RUSTC={compiler}");
     let target=env::var("TARGET").unwrap();
     if !target.ends_with("windows-gnu"){return;}
     let prefix=match target.as_str(){"i686-pc-windows-gnu"=>"i686-w64-mingw32","x86_64-pc-windows-gnu"=>"x86_64-w64-mingw32",_=>panic!("Alvo não suportado: {target}")};

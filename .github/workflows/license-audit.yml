@@ -1,0 +1,139 @@
+name: Auditoria de licenças
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - '.github/workflows/license-audit.yml'
+      - 'Cargo.lock'
+      - 'Cargo.toml'
+      - 'Dockerfile'
+      - 'THIRD_PARTY_NOTICES.txt'
+permissions:
+  contents: read
+concurrency:
+  group: license-audit-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  audit:
+    name: Coletar evidências de licenciamento
+    if: github.event.repository.private == false && vars.CI_ARTIFACTS_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Construir ambiente idêntico ao Dockerfile
+        run: docker build --target build -t editor-license-audit:local .
+      - name: Coletar fontes e metadados
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/license-audit"
+          mkdir -p "$out"
+          docker image inspect editor-license-audit:local --format '{{.Id}}' > "$out/image-id.txt"
+          git rev-parse HEAD > "$out/checkout.txt"
+          sha256sum Cargo.lock Dockerfile > "$out/input-sha256.txt"
+          docker run --rm -i -v "$out:/audit" editor-license-audit:local bash -s <<'AUDIT'
+          set -euo pipefail
+          cd /app
+          rustc -vV > /audit/rustc.txt
+          cargo --version > /audit/cargo.txt
+          dpkg-query -W > /audit/debian-packages.txt
+          cargo fetch --locked
+          cargo metadata --locked --offline --format-version 1 > /audit/cargo-metadata.json
+          for target in i686-pc-windows-gnu x86_64-pc-windows-gnu; do
+            cargo tree --locked --offline --target "$target" -e normal,build -f '{p} | {l}' > "/audit/tree-$target.txt"
+            cargo metadata --locked --offline --format-version 1 --filter-platform "$target" > "/audit/metadata-$target.json"
+            cargo rustc --locked --offline --release --target "$target" --bin editor-xml -- -C "link-arg=-Wl,-Map,/audit/link-$target.map"
+          done
+          for arch in i686 x86_64; do
+            "$arch-w64-mingw32-gcc" -v > "/audit/gcc-$arch.txt" 2>&1
+            "$arch-w64-mingw32-objdump" -p "/out/EditorXML-$([ "$arch" = i686 ] && echo x86 || echo x64).exe" > "/audit/pe-$arch.txt"
+          done
+          mkdir -p /audit/crates /audit/toolchain
+          # Preserve original text, package manifests, and nested notices.
+          for crate in "$CARGO_HOME"/registry/src/*/*; do
+            [ -d "$crate" ] || continue
+            name=$(basename "$crate")
+            mkdir -p "/audit/crates/$name"
+            cp "$crate/Cargo.toml" "/audit/crates/$name/"
+            if [ -f "$crate/Cargo.toml.orig" ]; then cp "$crate/Cargo.toml.orig" "/audit/crates/$name/"; fi
+            (cd "$crate" && find . -type f \( -iname 'license*' -o -iname 'licence*' -o -iname 'copying*' -o -iname 'copyright*' -o -iname 'notice*' -o -iname 'unlicense*' -o -iname 'authors*' \) -exec cp --parents -t "/audit/crates/$name" {} +)
+          done
+          sysroot=$(rustc --print sysroot)
+          if [ -d "$sysroot/share/doc/rust" ]; then
+            (cd "$sysroot/share/doc/rust" && find . -type f \( -iname 'license*' -o -iname 'copyright*' -o -iname 'notice*' -o -iname 'copying*' \) -exec cp --parents -t /audit/toolchain {} +)
+          fi
+          mkdir -p /audit/toolchain/debian
+          for pkg in $(dpkg-query -W -f='${Package}\n' | grep -E 'mingw|^gcc|^libgcc|^binutils'); do
+            if [ -f "/usr/share/doc/$pkg/copyright" ]; then cp -L "/usr/share/doc/$pkg/copyright" "/audit/toolchain/debian/$pkg.txt"; fi
+          done
+          # Preserve Debian common-license texts referenced by package copyright files.
+          mkdir -p /audit/toolchain/debian/common-licenses
+          cp -L /usr/share/common-licenses/* /audit/toolchain/debian/common-licenses/
+          # Capture exact runtime archive provenance and dependency versions.
+          for arch in i686 x86_64; do
+            "$arch-w64-mingw32-gcc" -print-search-dirs > "/audit/toolchain/search-$arch.txt"
+            for lib in libgcc.a libgcc_eh.a libmingw32.a libmingwex.a libmsvcrt.a libwinpthread.a; do
+              archive=$("$arch-w64-mingw32-gcc" -print-file-name="$lib")
+              if [ -f "$archive" ]; then sha256sum "$archive"; fi
+            done > "/audit/toolchain/runtime-$arch.sha256"
+          done
+          chmod -R a+rX /audit
+          AUDIT
+          (cd "$out" && find . -type f ! -name EVIDENCE-SHA256.txt -print0 | sort -z | xargs -0 sha256sum > EVIDENCE-SHA256.txt)
+          (cd "$out" && sha256sum -c EVIDENCE-SHA256.txt)
+          # Derive the candidate notice directly from verified evidence, never from manually transcribed hashes.
+          python3 - "$out" <<'PY'
+          import hashlib
+          import pathlib
+          import re
+          import sys
+
+          root = pathlib.Path(sys.argv[1])
+          wanted = set()
+          for target in ("i686-pc-windows-gnu", "x86_64-pc-windows-gnu"):
+              tree = (root / f"tree-{target}.txt").read_text()
+              for name, version in re.findall(r"([\w-]+) v([^\s]+)", tree):
+                  if name != "editor-xml":
+                      wanted.add(f"{name}-{version}")
+          selected = []
+          for name in sorted(wanted):
+              directory = root / "crates" / name
+              files = sorted(p for p in directory.rglob("*") if p.is_file() and p.name not in ("Cargo.toml", "Cargo.toml.orig"))
+              if not files:
+                  raise SystemExit(f"Missing original notices: {name}")
+              selected.extend(files)
+          selected.extend(sorted(p for p in (root / "toolchain").rglob("*") if p.is_file() and p.suffix != ".sha256" and not p.name.startswith("search-")))
+          header = (
+              "Inventário preliminar — candidato gerado automaticamente para revisão.\n"
+              "Não constitui aprovação de distribuição; revisar dependências internas do Rust, "
+              "exceções de runtime e obrigações de disponibilização de fonte.\n"
+              "Inclui avisos do ambiente de compilação de forma conservadora; "
+              "nem todos os componentes listados integram os executáveis.\n"
+          )
+          manifest = []
+          with (root / "THIRD_PARTY_NOTICES.candidate.txt").open("wb") as out_file:
+              out_file.write(header.encode("utf-8"))
+              for path in selected:
+                  data = path.read_bytes()
+                  rel = path.relative_to(root).as_posix()
+                  digest = hashlib.sha256(data).hexdigest()
+                  manifest.append(f"{digest}  {rel}\n")
+                  out_file.write(f"\n{'=' * 72}\n{rel}\nSHA256: {digest}\n{'=' * 72}\n".encode())
+                  out_file.write(data)
+                  out_file.write(b"\n")
+          (root / "NOTICE-SHA256.txt").write_text("".join(manifest), encoding="utf-8")
+          print(f"Candidate notice: {len(selected)} original files; {len(wanted)} Windows packages")
+          PY
+          (cd "$out" && sha256sum -c NOTICE-SHA256.txt)
+          (cd "$out" && find . -type f ! -name EVIDENCE-SHA256.txt -print0 | sort -z | xargs -0 sha256sum > EVIDENCE-SHA256.txt && sha256sum -c EVIDENCE-SHA256.txt)
+          cat "$out/tree-i686-pc-windows-gnu.txt" "$out/tree-x86_64-pc-windows-gnu.txt"
+      - name: Guardar evidências temporárias
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: license-audit-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/license-audit/
+          if-no-files-found: error
+          retention-days: 7

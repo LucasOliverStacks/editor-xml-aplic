@@ -4,12 +4,32 @@ Histórico consolidado do README anterior e das entregas do projeto. As entradas
 
 ## [Unreleased]
 
+- Preparar ZIPs portáteis por arquitetura com textos originais de terceiros coletados no ambiente de build, checksums internos e externos e verificação por extração (Refs #17). Sem mudança funcional ou de versão; validação e revisão final de licenciamento pendentes.
+
+## [0.11.0]
+
+Versão preparada para homologação; tag e publicação oficial ainda não realizadas (Refs #17).
+
+- Inventário integral de dependências, procedência declarada de código/ícone e coleta de evidências de licenciamento (ADR-032, Refs #15); publicação continua bloqueada até revisão final.
+
+- Workflow Release para preparação de distribuição, validação de versão/SHA, pacote com EXEs, licenças e checksums; publicação manual condicionada a autorização explícita (ADR-031, Refs #13). Sem release ou tag nesta entrega.
+
+- CI GitHub Actions com runner padrão, build existente, validação PE e SHA256, artefatos opcionais por sete dias e política obrigatória de custo zero (ADR-030, Refs #7).
+
+- Metadados de compilação local e GitHub Actions, SHA e estado Git, data UTC, compilador, janela Sobre organizada em grupos nativos com cópia completa e link oficial (Refs #5).
+
+- Convenção de branches de tarefa com prefixo do número real da issue, tipo e descrição (`0005/build/script-publicacao`); exceções para branches permanentes e de release, sem renomear branches existentes (complemento ADR-027, Refs #3).
+
+- Encerramento de issues concluídas após homologação e merge na develop, sem aguardar publicação; rastreabilidade por PR, commit e release (ADR-028, Refs #3). Sem alterações funcionais.
+
+- Fluxo integrado ao GitHub: issue, branch por tarefa, Draft PR, homologação por commit, squash na develop e merge commit na main; ZIP excepcional, autorizações de integração e publicação preservadas (ADR-027, Refs #1). Sem alterações funcionais ou incremento de versão.
+
 - 0.11.0-dev.3: adoção de Conventional Commits, regras de autorização Git para agentes, referências a issues e checklist de PR (ADR-026). Sem alterações funcionais.
 
 - 0.11.0-dev.2: build local gera Cargo.lock se ausente; CI exige arquivo existente; build permanece --locked.
 - Preparação 0.11.0-dev.1: licença proposta The Unlicense, arquivos comunitários, regras Git, geração do lockfile e build --locked.
 - Recursos Windows aceitam versão SemVer de desenvolvimento. Sem mudança nas funcionalidades XML.
-- CI/CD, validação local, avisos completos de terceiros e publicação ainda pendentes.
+- CI e preparação de distribuição integradas e testadas; homologação funcional final, execução manual na main, avisos completos de terceiros e publicação ainda pendentes.
 
 ## [0.10.5]
 

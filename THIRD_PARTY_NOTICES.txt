@@ -1,10 +1,44 @@
-Inventário preliminar — NÃO constitui conjunto completo de avisos de distribuição.
-The Unlicense aplica-se somente ao código próprio que possa ser licenciado.
-Dependências diretas (Cargo.toml):
-roxmltree 0.20.0: https://crates.io/crates/roxmltree/0.20.0
+Inventário de referência do licenciamento — os textos originais são coletados durante a compilação por collect-notices.sh e incluídos em cada ZIP de distribuição.
+Revisão e aprovação de distribuição pelo mantenedor em 08/12/2026 (Refs #17).
+
+Código próprio: The Unlicense (LICENSE), na medida dos direitos licenciáveis.
+Segundo confirmação do mantenedor em 07/12/2026 (horário local), o código foi
+criado com auxílio de IA a partir de requisitos, sem copiar código-fonte de
+terceiros ou LeXML.exe. assets/editor.ico foi gerado por IA durante o desenvolvimento;
+não se declara exclusividade autoral. Componentes de terceiros preservam suas licenças.
+
+Inventário integral Cargo.lock (inclui plataformas não distribuídas):
+bitflags 2.13.2: https://crates.io/crates/bitflags/2.13.2
+cfg-if 1.0.5: https://crates.io/crates/cfg-if/1.0.5
 encoding_rs 0.8.35: https://crates.io/crates/encoding_rs/0.8.35
+errno 0.3.15: https://crates.io/crates/errno/0.3.15
+fastrand 2.5.0: https://crates.io/crates/fastrand/2.5.0
+getrandom 0.2.17: https://crates.io/crates/getrandom/0.2.17
+libc 0.2.191: https://crates.io/crates/libc/0.2.191
+linux-raw-sys 0.4.15: https://crates.io/crates/linux-raw-sys/0.4.15
+once_cell 1.21.4: https://crates.io/crates/once_cell/1.21.4
+roxmltree 0.20.0: https://crates.io/crates/roxmltree/0.20.0
+rustix 0.38.44: https://crates.io/crates/rustix/0.38.44
 tempfile 3.15.0: https://crates.io/crates/tempfile/3.15.0
-Antes de publicar: gerar Cargo.lock, conferir licenças de todas as dependências
-resolvidas (incluindo transitivas e componentes incorporados pelo toolchain),
-reunir os textos e avisos exigidos para os binários, e confirmar direitos do ícone.
-Não substituir os avisos originais por este inventário.
+wasi 0.11.1+wasi-snapshot-preview1: https://crates.io/crates/wasi/0.11.1+wasi-snapshot-preview1
+windows-link 0.2.1: https://crates.io/crates/windows-link/0.2.1
+windows-sys 0.59.0: https://crates.io/crates/windows-sys/0.59.0
+windows-sys 0.61.2: https://crates.io/crates/windows-sys/0.61.2
+windows-targets 0.52.6: https://crates.io/crates/windows-targets/0.52.6
+windows_aarch64_gnullvm 0.52.6: https://crates.io/crates/windows_aarch64_gnullvm/0.52.6
+windows_aarch64_msvc 0.52.6: https://crates.io/crates/windows_aarch64_msvc/0.52.6
+windows_i686_gnu 0.52.6: https://crates.io/crates/windows_i686_gnu/0.52.6
+windows_i686_gnullvm 0.52.6: https://crates.io/crates/windows_i686_gnullvm/0.52.6
+windows_i686_msvc 0.52.6: https://crates.io/crates/windows_i686_msvc/0.52.6
+windows_x86_64_gnu 0.52.6: https://crates.io/crates/windows_x86_64_gnu/0.52.6
+windows_x86_64_gnullvm 0.52.6: https://crates.io/crates/windows_x86_64_gnullvm/0.52.6
+windows_x86_64_msvc 0.52.6: https://crates.io/crates/windows_x86_64_msvc/0.52.6
+
+Toolchain: Rust 1.85.1 observado nas builds homologadas; imagem rust:1.85-slim-bookworm,
+MinGW-w64/GCC provenientes do Debian Bookworm, versões efetivas a registrar na auditoria.
+Rust: https://github.com/rust-lang/rust/tree/1.85.1 (LICENSE-MIT, LICENSE-APACHE, COPYRIGHT)
+MinGW-w64: https://github.com/mingw-w64/mingw-w64 (COPYING e avisos runtime)
+GCC: https://www.gnu.org/licenses/gcc-exception-3.1.html (exceção runtime, quando aplicável)
+
+Os ZIPs incluem os textos originais coletados na mesma build, incluindo licenças Cargo, Rust e avisos Debian/MinGW/GCC. O inventário versionado não substitui esses textos.
+Refs #15 e #17; artefato 16136436724: 68 seções, 11 dependências Windows, checksums internos e externos verificados. Aprovação do mantenedor registrada em 08/12/2026. Reavaliar em caso de mudança de dependências ou toolchain.

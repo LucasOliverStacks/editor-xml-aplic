@@ -1,0 +1,126 @@
+name: CI
+on:
+  push:
+    branches: ['**']
+  pull_request:
+    branches: [develop, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validar integração
+    # Fail closed before allocating a runner if the repository stops being public.
+    if: github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Analisar alterações
+        id: scope
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          build=true
+          trap 'echo "build=$build" >> "$GITHUB_OUTPUT"' EXIT
+          if [[ "$EVENT" == workflow_dispatch ]]; then exit 0; fi
+          if [[ "$EVENT" == pull_request ]]; then
+            if ! from=$(git merge-base "$BASE" "$HEAD"); then exit 0; fi
+            to=$HEAD
+          else
+            from=$BEFORE
+            to=$(git rev-parse HEAD)
+          fi
+          if ! git cat-file -e "$from^{commit}" 2>/dev/null; then exit 0; fi
+          if ! git diff --name-only --no-renames -z "$from" "$to" > "$RUNNER_TEMP/ci-paths"; then exit 0; fi
+          docs_only=true
+          while IFS= read -r -d '' path; do
+            case "$path" in
+              AGENTS.md|README.md|CHANGELOG.md|CONTRIBUTING.md|SECURITY.md|docs/*.md|.github/PULL_REQUEST_TEMPLATE.md) ;;
+              *) docs_only=false ;;
+            esac
+          done < "$RUNNER_TEMP/ci-paths"
+          git diff --check "$from" "$to"
+          if [[ "$docs_only" == true ]]; then
+            build=false
+            echo "Alteração documental: diff validado, compilação dispensada." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          # Push to a task branch with an open PR is covered by the PR run.
+          # If the API is unavailable, build rather than silently skip.
+          if [[ "$EVENT" == push && "$BRANCH" != main && "$BRANCH" != develop ]]; then
+            if prs=$(gh api --method GET "repos/$GITHUB_REPOSITORY/pulls" -f state=open -f "head=${GITHUB_REPOSITORY_OWNER}:$BRANCH" --jq '[.[] | select(.base.ref == "develop" or .base.ref == "main")] | length'); then
+              if [[ "$prs" =~ ^[1-9][0-9]*$ ]]; then
+                build=false
+                echo "Build coberta pelo workflow do PR aberto." >> "$GITHUB_STEP_SUMMARY"
+                exit 0
+              fi
+            fi
+          fi
+
+      - name: Validar ambiente
+        if: steps.scope.outputs.build == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          git ls-files --error-unmatch Cargo.lock
+          test -s Cargo.lock
+          test -x build.sh
+          sh -n build.sh
+          docker version
+          docker buildx version
+          test -z "$(git status --porcelain --untracked-files=all)"
+
+      - name: Testar e compilar x86 e x64
+        if: steps.scope.outputs.build == 'true'
+        run: ./build.sh
+
+      - name: Validar binários e gerar checksums
+        id: package
+        if: steps.scope.outputs.build == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s dist/EditorXML-x86.exe
+          test -s dist/EditorXML-x64.exe
+          file dist/EditorXML-x86.exe | grep -E 'PE32 executable.*Intel 80386'
+          file dist/EditorXML-x64.exe | grep -E 'PE32\+ executable.*x86-64'
+          sha=$(git rev-parse HEAD)
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          printf 'Commit: %s\nWorkflow: %s\nRun: %s\nAttempt: %s\nRun ID: %s\n' "$sha" "$GITHUB_WORKFLOW" "$GITHUB_RUN_NUMBER" "$GITHUB_RUN_ATTEMPT" "$GITHUB_RUN_ID" > dist/BUILD-INFO.txt
+          (cd dist && sha256sum EditorXML-x86.exe EditorXML-x64.exe > SHA256SUMS.txt && sha256sum -c SHA256SUMS.txt)
+          printf 'Checkout compilado: `%s`\n' "$sha" >> "$GITHUB_STEP_SUMMARY"
+
+      # Opt-in only: maintainer must confirm zero-spend blocking and applicable
+      # free storage before enabling repository variable CI_ARTIFACTS_ENABLED.
+      - name: Disponibilizar artefatos
+        if: steps.scope.outputs.build == 'true' && vars.CI_ARTIFACTS_ENABLED == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: EditorXML-${{ steps.package.outputs.sha }}-build-${{ github.run_number }}.${{ github.run_attempt }}
+          path: |
+            dist/EditorXML-x86.exe
+            dist/EditorXML-x64.exe
+            dist/SHA256SUMS.txt
+            dist/BUILD-INFO.txt
+          if-no-files-found: error
+          retention-days: 7
