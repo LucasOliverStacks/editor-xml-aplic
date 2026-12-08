@@ -200,3 +200,5 @@ pub mod selection;
 mod records_tests;
 
 pub mod updater;
+
+pub mod xml_encoding;

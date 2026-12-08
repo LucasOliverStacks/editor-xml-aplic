@@ -4,7 +4,13 @@ Histórico consolidado do README anterior e das entregas do projeto. As entradas
 
 ## [Unreleased]
 
+## [0.13.0]
+
+- Aceitar XML ISO-8859-1 declarado e preservar sua codificação ao salvar, bloqueando caracteres incompatíveis sem perda de dados (Refs #34).
+
 ## [0.12.1]
+
+Publicada automaticamente em 08/12/2026 (Refs #31, PR #33, workflow 48062789970).
 
 - Refinar a janela de atualização com cabeçalho, informações agrupadas, ações alinhadas com ícones vetoriais e escala DPI, mantendo a consulta e o download existentes (Refs #29).
 

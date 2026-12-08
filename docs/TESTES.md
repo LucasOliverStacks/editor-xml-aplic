@@ -55,7 +55,7 @@ Gerar variações com BOM, CRLF, entidades, atributos faltantes, valores longos,
 ## Integridade e persistência (homologação)
 - [ ] Sem edições, render preserva bytes UTF-8 válidos (sem reparo); salvar mudança única altera somente intervalo previsto; exclusão remove ROW correto, ordem original mantida.
 - [ ] Zeros à esquerda, entidades, aspas simples/duplas, acentos, BOM e quebras de linha sobrevivem; campo ausente não é criado; caracteres inválidos bloqueiam gravação.
-- [ ] CP1252 inválido como UTF-8: recusar/aceitar conversão; conferir acentos e reparo pendente; rejeitar UTF-16 e declaração incompatível.
+- [ ] CP1252 inválido como UTF-8: recusar/aceitar conversão; conferir acentos e reparo pendente; rejeitar UTF-16 e declaração incompatível (exceto ISO-8859-1 suportado).
 - [ ] Filtros avançados, pesquisa e ordenação não alteram disco; marcar linhas ocultas e excluir apenas marcadas visíveis.
 - [ ] Simular arquivo alterado externamente antes de salvar: bloquear e manter edições; testar arquivo bloqueado, sem permissão, caminho UNC, erro de substituição. Não tratar esses testes como prova de ausência de corrida.
 - [ ] Abrir/atualizar/fechar com alterações: testar Sim/Não/Cancelar e falha ao salvar. Salvar e cancelar limpam histórico nas condições documentadas.
@@ -189,4 +189,12 @@ Homologar aviso em Windows com nova versão simulada de modo controlado, sem pub
 
 
 ## REG-047 — Candidato 0.12.1 (Refs #31)
-Conferir Cargo/lock sincronizados, dependências inalteradas, CI/Release e auditoria de licenças. Executar candidato no Windows, conferir Sobre (0.12.1), edição/salvamento de XML sintético, consulta manual sem atualização e barra de ferramentas (ícones, foco, teclado). Refinamento visual homologado em REG-046; confirmar ausência de regressões. Homologar candidato, aprovar licenças e custo zero antes de promoção autorizada; conferir publicação e arquivos. Validação do candidato pendente.
+Conferir Cargo/lock sincronizados, dependências inalteradas, CI/Release e auditoria de licenças. Executar candidato no Windows, conferir Sobre (0.12.1), edição/salvamento de XML sintético, consulta manual sem atualização e barra de ferramentas (ícones, foco, teclado). Refinamento visual homologado em REG-046; confirmar ausência de regressões. Homologar candidato, aprovar licenças e custo zero antes de promoção autorizada; conferir publicação e arquivos. Candidato 0.12.1 homologado e aceito pelo mantenedor; release pública confirmada em 08/12/2026, PR #33, main 33b122dd53f570a3a1f7891e745f9d5214eee097, com ZIPs x86/x64 e DOWNLOAD-SHA256SUMS.txt.
+
+
+## REG-048 — ISO-8859-1 (Refs #34)
+Testes unitários sintéticos em xml_encoding: declaração, Latin-1 verdadeiro, roundtrip byte a byte, edição com acentos e bloqueio de caracteres incompatíveis. Homologar Windows: abrir ISO ASCII e com acentos; editar, inserir, duplicar, excluir, desfazer/refazer, salvar e reabrir; conferir declaração, bytes Latin-1, CRLF, metadados e atributos não editados. Inserir euro/emoji e confirmar erro sem alteração do arquivo, histórico preservado; corrigir e salvar. Alternar UTF-8 e ISO, atualizar e cancelar, verificar hash de bytes em disco e regressão do reparo CP1252. Usar dados sintéticos; conferir pré-validador quando possível. CI push/PR e Release aprovados no head ed26f38 (48065793831, 48065803490, 48065803474). Mantenedor confirmou homologação geral da build 172.1, checkout 844d5c818d99fc9059bc8626ee79d631e3b18930, em 08/12/2026, após checklist de 15 itens; não foram anexadas evidências individuais. PR #35 integrado em f065881fdeb68981b7748cfa13ba29b69fc9766a; issue #34 encerrada.
+
+
+## REG-049 — Candidato 0.13.0 (Refs #36)
+Validar Cargo/lock, dependências inalteradas, CI/Release e auditoria de licenças. No Windows, conferir Sobre 0.13.0, abertura/edição/salvamento/reabertura de XMLs sintéticos UTF-8 e ISO-8859-1, preservação da declaração e dos bytes Latin-1, bloqueio de caracteres incompatíveis e integridade do arquivo, hash e regressões da interface. Homologação do candidato, licenciamento, custo zero e autorização específica de publicação pendentes.
