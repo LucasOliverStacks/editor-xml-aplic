@@ -150,12 +150,13 @@ impl Updates {
         if !heading.is_null(){SendMessageW(latest,0x30,heading as W,1);}
         place("STATIC",if arch()=="x64"{"64 bits (x64)"}else{"32 bits (x86)"},19,0,336,130,148,24);
         place("STATIC","O download será aberto no navegador. Você pode continuar trabalhando; o executável atual não será substituído.",20,0,20,192,480,42);
-        let download=place("BUTTON","&Baixar nova versão",5,TAB|1,20,246,172,34);
-        let notes=place("BUTTON","&Consultar novidades",3,TAB,200,246,160,34);
-        let later=place("BUTTON","&Mais tarde",6,TAB,368,246,132,34);
+        let button_style=if theme::high_contrast_enabled(){0}else{11};
+        let download=place("BUTTON","&Baixar nova versão",5,TAB|if button_style==0{1}else{button_style},20,246,172,34);
+        let notes=place("BUTTON","&Consultar novidades",3,TAB|button_style,200,246,160,34);
+        let later=place("BUTTON","&Mais tarde",6,TAB|button_style,368,246,132,34);
         // Keep the existing explicit ignore action rather than silently saving a checkbox.
         // A separate row avoids crowding the primary actions.
-        let ignore=place("BUTTON","&Não avisar novamente sobre esta versão",4,TAB,20,286,480,28);
+        let ignore=place("BUTTON","&Não avisar novamente sobre esta versão",4,TAB|button_style,20,286,480,28);
         // The client height includes the preference row.
         if [icon,title,latest,download,notes,later,ignore].iter().any(|c|c.is_null()){DestroyWindow(h);self.release_fonts();return}
         self.window=h;self.shown=v.to_owned();
@@ -177,6 +178,11 @@ impl Updates {
 impl Drop for Updates{fn drop(&mut self){unsafe{KillTimer(self.owner,924);self.release_fonts();}}}
 unsafe extern "system" fn notice_proc(h:H,m:u32,w:W,l:L)->R{
     if m==0x111||m==0x10{let id=if m==0x10||w&0xffff==2{6}else{w&0xffff};if matches!(id,3..=6)&& (m==0x10||w>>16==0){PostMessageW(GetWindow(h,4),0x111,320+id,0);}return 0}
+    if m==0x2b && matches!(w,3..=6) && l!=0{
+        let d=&*(l as *const theme::DrawItem);
+        let t=Theme::new(h);
+        if t.button(d,&get(d.hwnd),w==5){return 1}
+    }
     // IsDialogMessage uses these messages on a custom modeless window.
     if m==0x400{return 0x534b0005;} // DM_GETDEFID: DC_HASDEFID, download
     if m==0x401{return 1;} // DM_SETDEFID
